@@ -243,10 +243,12 @@
   .seat-row{display:grid;gap:5px;margin-bottom:5px;align-items:center}
   .seat-row.r22{grid-template-columns:repeat(2,minmax(0,1fr)) 30px repeat(2,minmax(0,1fr))}
   .seat-row.r33{grid-template-columns:repeat(3,minmax(0,1fr)) 30px repeat(3,minmax(0,1fr))}
+  .seat-row.r11{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}
   .rownum{text-align:center;font-weight:800;color:#8a7a55;font-size:12.5px}
   .seat{min-height:47px;border-radius:12px 12px 6px 6px;font-weight:900;font-size:15px;color:#fff;padding:0;
     border-bottom:5px solid rgba(0,0,0,.25)}
-  .seat.first{background:#7b5cd6}.seat.business{background:#0b6fd6}.seat.economy{background:#0a9d58}
+  .seat.vip{background:#8a6d00}.seat.royal{background:#c2185b}.seat.first{background:#7b5cd6}
+  .seat.business{background:#0b6fd6}.seat.premium{background:#00a6c8}.seat.economy{background:#0a9d58}
   .seat.taken{background:#b9c4cf;border-bottom-color:#8fa3b5;cursor:not-allowed;font-size:19px}
   .seat.sel{background:#ff7a1a;outline:3px solid #ffb020;transform:scale(1.07)}
   .legend{display:flex;gap:8px 14px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:13.5px;margin:11px 0 2px}
@@ -360,7 +362,7 @@
   .fleetbtn{min-height:46px;padding:0 16px;border-radius:12px;background:var(--btn);color:#fff;font-weight:900}
   .fleetlist{display:none;margin-top:10px}
   .fleetlist.open{display:block}
-  .fleetlist .model{display:inline-block;margin:0 5px 6px 0}
+  .fleetlist .model{display:block;margin:0 0 6px 0;border-radius:14px;line-height:1.45}
   .decision{margin-top:12px;background:#fff8e6;border:3px solid #ffb020;border-radius:16px;padding:12px;text-align:center}
   .decision .items{font-size:19px;font-weight:900;line-height:1.6}
   .decision .q{font-weight:900;margin:6px 0 10px}
@@ -428,7 +430,9 @@
   .result-box.bad{background:#4a1420;border-color:#e63946}
   .result-box .bigpay{font-size:26px;font-weight:900;color:#ffd23f}
   .big-action{width:calc(100% - 24px);margin:0 12px 12px;min-height:62px;border-radius:16px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-size:19px;font-weight:900;padding:10px}
-  #paxRoute{width:100%;min-height:58px;font-size:17px;font-weight:800;border-radius:14px;border:3px solid #d9c9a8;background:#fff;color:#0b2a4a;padding:10px}
+  #paxRoute,.model-select{width:100%;min-height:58px;font-size:16px;font-weight:800;border-radius:14px;border:3px solid #d9c9a8;background:#fff;color:#0b2a4a;padding:10px}
+  .class-sections{font-weight:800;text-align:center;margin:0 8px 10px;line-height:1.5}
+  .class-sections .model-select{margin-top:8px;text-align:left}
   .pax-timer{text-align:center;font-weight:900;font-size:20px;padding:8px 10px 2px;line-height:1.5}
   .pax-timer .big{font-family:ui-monospace,Menlo,monospace;font-size:30px;color:#0b6fd6}
 
@@ -571,7 +575,7 @@
     <div class="bigplane" aria-hidden="true">✈️</div>
     <h1>AIRPLANE</h1>
     <p class="tagline">350 real airlines from all over the world · each airline has 50 plane models · 17,500 planes!</p>
-    <p class="sub">Start from the cheapest, worst airline and work your way up to the best airline in the world. Every airline you buy comes with all 50 of its plane models — buy all 350 airlines and you own all 17,500 planes! Press an airline card and ALL your top flights automatically use that airline — even airlines not in service anymore, like Spirit and Germanwings! Everyone starts in Security Mode — pay a lot of money to become a Passenger, Flight Attendant or Pilot. Flights take 5 minutes to 1 hour, for real! And careful: this game is NOT easy. 😈</p>
+    <p class="sub">Start from the cheapest, worst airline and work your way up to the best airline in the world. Every airline you buy comes with all 50 of its plane models — buy all 350 airlines and you own all 17,500 planes! Press an airline card and ALL your top flights automatically use that airline — even airlines not in service anymore, like Spirit and Germanwings! Everyone starts in Security Mode — pay a lot of money to become a Passenger, Flight Attendant or Pilot. Flights take 5 minutes to 1 hour, for real! Different planes have different classes like real things — the pattern goes one class at a time: smallest planes Economy only, next size Economy + Premium Economy, then + Business, then + First, then + Royal Suite, and the biggest planes have all six, + VIP! And careful: this game is NOT easy. 😈</p>
     <div class="regcard">
       <label for="nameInput">Register your name to play</label>
       <input id="nameInput" type="text" autocomplete="off" autocapitalize="words" placeholder="Type your name" maxlength="30">
@@ -608,7 +612,7 @@
 
     <section class="modes" aria-label="Choose your mode">
       <h2>🎭 Choose Your Mode</h2>
-      <p class="modesub">Everyone starts in <b>Security Mode</b> — Trevor too! Changing mode costs a LOT of money. Once you pay for a mode, you can switch back to it for free. Security, Flight Attendant and Pilot earn money. <b>Passenger does NOT earn — passengers pay for their flights!</b></p>
+      <p class="modesub">Everyone starts in <b>Security Mode</b> — Trevor too! Changing mode costs a LOT of money. Once you pay for a mode, you can switch back to it for free. Security, Flight Attendant and Pilot earn only a LITTLE money — you can't earn so much money! Every reward is saved to your name right away. 💾 <b>Passenger does NOT earn — passengers pay for their flights!</b></p>
       <div class="modegrid" id="modeGrid"></div>
     </section>
 
@@ -740,6 +744,65 @@ var PLANES = [
 "Boeing 747-8","Airbus A380-800","Boeing 777-8","Boeing 777-9"
 ];
 
+/* Different planes have different CLASSES, like real things. The pattern
+   goes ONE class at a time, in this exact order:
+     Economy → Premium Economy → Business → First → Royal Suite → VIP
+   Every model has a tier 1–6 by size (PLANES is smallest to biggest),
+   and a plane has exactly the first (tier) classes in the pattern —
+   no plane ever skips a class:
+     Tier 1 (smallest props / small regionals): Economy only
+     Tier 2 (bigger regionals / A220):          + Premium Economy
+     Tier 3 (737 / A320 narrow-bodies):         + Business
+     Tier 4 (757 / 767 / A330):                 + First
+     Tier 5 (787 / A340 / 777 / A350):          + Royal Suite
+     Tier 6 (747 / A380 / 777-8 / 777-9):       + VIP — all six
+   PLANE_CLASSES is listed front of plane to back for the seat map;
+   each class's step is its place in the pattern (Economy = step 1). */
+var PLANE_CLASSES=[
+ {id:"vip",     name:"VIP",             label:"⭐ VIP",             step:6, mult:50n, letters:["A","F"],             rowCount:1},
+ {id:"royal",   name:"Royal Suite",     label:"👑 Royal Suite",     step:5, mult:25n, letters:["A","C","D","F"],     rowCount:1},
+ {id:"first",   name:"First",           label:"🥂 First",           step:4, mult:10n, letters:["A","C","D","F"],     rowCount:2},
+ {id:"business",name:"Business",        label:"💼 Business",        step:3, mult:4n,  letters:["A","C","D","F"],     rowCount:3},
+ {id:"premium", name:"Premium Economy", label:"✨ Premium Economy", step:2, mult:2n,  letters:["A","C","D","F"],     rowCount:3},
+ {id:"economy", name:"Economy",         label:"💺 Economy",         step:1, mult:1n,  letters:["A","B","C","D","E","F"], rowCount:10}
+];
+function planeTier(i){ /* tier 1–6 by size; every tier exists among the 50 models */
+  return i<=11?1 : i<=19?2 : i<=30?3 : i<=36?4 : i<=44?5 : 6;
+}
+function planeSizeLabel(i){
+  var t=planeTier(i);
+  return "Tier "+t+" · "+
+    ["","Smallest plane","Small plane","Medium plane","Big plane","Bigger plane","Biggest plane 👑"][t];
+}
+function planeClasses(i){ /* first (tier) classes of the pattern — never skips one */
+  var t=planeTier(i);
+  return PLANE_CLASSES.filter(function(c){ return c.step<=t; });
+}
+function planeClassNames(i){ /* cheapest to most expensive, for reading */
+  return planeClasses(i).slice().reverse().map(function(c){return c.name;});
+}
+function planeClassText(i){
+  var n=planeClassNames(i);
+  return n.length===1 ? n[0]+" only" : n.join(", ");
+}
+function classById(id){
+  for(var i=0;i<PLANE_CLASSES.length;i++) if(PLANE_CLASSES[i].id===id) return PLANE_CLASSES[i];
+  return PLANE_CLASSES[PLANE_CLASSES.length-1]; /* Economy */
+}
+function selectedModel(){
+  if(!player) return 47; /* Airbus A380-800 */
+  var i=player.planeModel;
+  return (typeof i==="number"&&i>=0&&i<PLANES.length) ? i|0 : 47;
+}
+function modelSelectHTML(id){
+  var sel=selectedModel();
+  return "<select id='"+id+"' class='model-select' aria-label='Choose your plane model'>"+
+    PLANES.map(function(m,i){
+      return "<option value='"+i+"'"+(i===sel?" selected":"")+">"+(i+1)+". "+escapeHtml(m)+
+        " — "+planeSizeLabel(i)+" · "+planeClassText(i)+"</option>";
+    }).join("")+"</select>";
+}
+
 var TREVOR_MONEY = 89874664563687748488935883467754565778584465748657479834n;
 
 /* ================= MODES: everyone (Trevor too) starts in Security Mode.
@@ -750,14 +813,14 @@ var TREVOR_MONEY = 89874664563687748488935883467754565778584465748657479834n;
    NOT earn — passengers LOSE money paying for their tickets, and they
    must OWN the airline first before they can fly on it. ================= */
 var MODES = [
-  {id:"security",  icon:"🛡️", name:"Security Mode",        price:0n, mult:1n,
-   desc:"Work at the real airport checkpoint. Scan passengers and X-ray bags — spot the FORBIDDEN items and STOP them! Letting one through loses money."},
-  {id:"passenger", icon:"🧳", name:"Passenger Mode",       price:1000000n, mult:0n,
-   desc:"Sit inside the real plane. Your airline is AUTO — press an airline card and your top flights use it, no choosing underneath. Choose your route (5 minutes to 1 hour) and seat — but you must OWN the airline first. Passengers pay for tickets, so you LOSE money!"},
-  {id:"attendant", icon:"🍽️", name:"Flight Attendant Mode", price:100000000n, mult:2n,
-   desc:"Inside the real cabin with the trolley. Every passenger orders ONE exact food or drink and gets impatient — serve the RIGHT item fast, to ALL 24 passengers!"},
-  {id:"pilot",     icon:"👨‍✈️", name:"Pilot Mode",           price:10000000000n, mult:12n,
-   desc:"Sit INSIDE THE COCKPIT of the plane — big cockpit windows, dashboard gauges and screens in front of you, your plane's nose and wings and the sky through the glass! Big yoke wheel, THROTTLE beside it controls speed, ALL the buttons work, lights on/off orders, questions sometimes, and diving into the ground crashes! Flights take 5 minutes to 1 hour — longer flight, more pay!"}
+  {id:"security",  icon:"🛡️", name:"Security Mode",        price:0n,
+   desc:"Work at the real airport checkpoint. Scan passengers and X-ray bags — spot the FORBIDDEN items and STOP them! Correct check earns only $1, catching a forbidden item $2, a mistake loses $5."},
+  {id:"passenger", icon:"🧳", name:"Passenger Mode",       price:1000000n,
+   desc:"Sit inside the real plane. Your airline is AUTO — press an airline card and your top flights use it, no choosing underneath. Choose your plane model, route (5 minutes to 1 hour) and seat — the pattern goes one class at a time — smallest planes Economy only, next size Economy + Premium Economy, then + Business, + First, + Royal Suite, and the biggest planes all six, + VIP! But you must OWN the airline first. Passengers pay for tickets, so you LOSE money!"},
+  {id:"attendant", icon:"🍽️", name:"Flight Attendant Mode", price:100000000n,
+   desc:"Inside the real cabin with the trolley. Every passenger orders ONE exact food or drink and gets impatient — serve the RIGHT item to ALL 24 passengers! Only $2 per passenger, plus a small $10 bonus for finishing all 24."},
+  {id:"pilot",     icon:"👨‍✈️", name:"Pilot Mode",           price:10000000000n,
+   desc:"Sit INSIDE THE COCKPIT of the plane — big cockpit windows, dashboard gauges and screens in front of you, your plane's nose and wings and the sky through the glass! Big yoke wheel, THROTTLE beside it controls speed, ALL the buttons work, lights on/off orders, questions sometimes, and diving into the ground crashes! Flights take 5 minutes to 1 hour — landing pay is only $20 to $200, longer flight a little more!"}
 ];
 function modeById(id){
   for(var i=0;i<MODES.length;i++) if(MODES[i].id===id) return MODES[i];
@@ -784,10 +847,8 @@ function buildAirlineCosts(){
 }
 var AIRLINE_COST = buildAirlineCosts();
 var PLANE_COST   = buildCosts(PLANES.length, 50n, 160n, 100n);      /* first plane = $50 */
-/* Earning is SLOW on purpose — this game is not easy. Each owned airline
-   adds only 0.5% of its price to your pay per correct job, so the next
-   airline takes real work (about 27 correct security checks). */
-var AIRLINE_EARN = AIRLINE_COST.map(function(c){ var e=c/200n; return e<1n?1n:e; });
+/* Earning is SMALL everywhere — you can't earn so much money! Owning
+   more airlines does NOT make jobs pay more. See PAY below. */
 
 function isDefunct(i){ return !!AIRLINES[i][2]; }
 function defunctLabel(i){
@@ -852,6 +913,7 @@ function save(){
     name:player.name, money:player.money.toString(), airlinesVersion:350,
     airlines:player.airlines, planes:player.planes,
     mode:player.mode, unlocked:player.unlocked, selectedAirline:selectedAirline(),
+    planeModel:selectedModel(),
     flight:player.flight||null, paxFlight:player.paxFlight||null,
     progress:(typeof snapshotProgress==='function'?snapshotProgress():(player.progress||null))
   })); }catch(e){}
@@ -886,6 +948,10 @@ function savedSelected(saved, owned){
   }
   return owned>0?owned-1:0; /* default: highest airline you own */
 }
+function savedModel(saved){
+  var i=saved&&saved.planeModel;
+  return (typeof i==="number"&&i>=0&&i<PLANES.length) ? i|0 : 47; /* default: Airbus A380-800 */
+}
 function loadPlayer(name){
   var isTrevor = name.trim().toLowerCase()==="trevor";
   var saved=null;
@@ -905,7 +971,7 @@ function loadPlayer(name){
     if(saved && saved.money!=null){ try{ money=BigInt(saved.money); }catch(e){} }
     return {name:name.trim(), money:money, airlines:AIRLINES.length, planes:TOTAL_PLANES,
       isTrevor:true, mode:ms.mode, unlocked:ms.unlocked,
-      selectedAirline:savedSelected(saved,AIRLINES.length),
+      selectedAirline:savedSelected(saved,AIRLINES.length), planeModel:savedModel(saved),
       flight:savedFlight, paxFlight:savedPaxFlight, progress:(saved&&saved.progress)||null};
   }
   if(saved){
@@ -915,29 +981,44 @@ function loadPlayer(name){
     return {name:name.trim(), money:m2, airlines:ownedAirlines,
       planes:ownedAirlines*MODELS_PER_AIRLINE,
       isTrevor:false, mode:ms.mode, unlocked:ms.unlocked,
-      selectedAirline:savedSelected(saved,ownedAirlines),
+      selectedAirline:savedSelected(saved,ownedAirlines), planeModel:savedModel(saved),
       flight:savedFlight, paxFlight:savedPaxFlight, progress:saved.progress||null};
   }
   return {name:name.trim(), money:0n, airlines:0, planes:0,
-    isTrevor:false, mode:"security", unlocked:["security"], selectedAirline:0,
+    isTrevor:false, mode:"security", unlocked:["security"], selectedAirline:0, planeModel:47,
     flight:null, paxFlight:null, progress:null};
 }
 
 function fmt(n){ return "$"+n.toLocaleString("en-US"); }
-/* Base pay grows slowly with owned airlines (0.5% of each price).
-   Security: 1× base per correct check — a fresh player earns $5 a check,
-   so airline #1 ($100) takes 20 correct checks. Attendant: 2× base plus
-   a speed tip per passenger. Pilot: 12× base per minute of flight
-   (5-minute flight = 60× base, 1-hour flight = 720× base) plus ring
-   bonuses. Passenger multiplier is 0: passengers pay, they never earn. */
-function basePay(){
-  var total=5n, i;
-  for(i=0;i<player.airlines;i++) total+=AIRLINE_EARN[i];
-  return total;
+/* Earning is SMALL everywhere — doing anything earns only a little
+   money, never so much. No job, bonus or flight ever pays thousands.
+   Security: correct check +$1, catching a forbidden item +$2,
+   mistake -$5. Attendant: +$2 per passenger served the exact item,
+   wrong item $0, finishing all 24 = small +$10 bonus. Pilot: a whole
+   flight pays only $20 (5 minutes) up to $200 (1 hour), scaled by
+   route length and landing quality; crash = $0. Ring / question /
+   lights / feet-order bonuses are tiny ($1-$5). Passenger earns
+   nothing — passengers pay for tickets. Every reward is added to the
+   saved balance immediately (see earnAt), per registered name. */
+var PAY = {
+  security:1n,        /* correct check */
+  securityCatch:2n,   /* stopped a forbidden item */
+  mistake:5n,         /* lost on a mistake */
+  attendant:2n,       /* exact food served, per passenger */
+  attendantFinish:10n,/* all 24 passengers served */
+  ring:5n,            /* flew through a golden ring */
+  question:2n,        /* answered a pilot question right */
+  lights:1n,          /* did the lights order right */
+  altitude:2n         /* reached the ordered feet */
+};
+function penaltyNow(){ return PAY.mistake; }
+/* whole-flight landing pay: $20 for 5 minutes rising to $200 for
+   1 hour, scaled by route length (landing quality scales it further
+   in pilotFinish; a crash pays $0) */
+function routePay(route){
+  var mins=Math.max(5,Math.min(60,route.mins));
+  return BigInt(Math.round(20+(mins-5)*180/55));
 }
-function earnNow(){ return basePay()*modeById(player.mode).mult; }
-function penaltyNow(){ var p=basePay()*2n; return p<10n?10n:p; }
-function routePay(route){ return basePay()*12n*BigInt(route.mins); }
 
 /* ================= UI ================= */
 var $=function(id){return document.getElementById(id);};
@@ -967,9 +1048,9 @@ function renderHeader(){
   $("sceneTitle").textContent=mode.icon+" "+mode.name;
   $("sceneInfo").textContent =
     mode.id==="passenger" ? "🎟️ Passengers pay — you lose money!" :
-    mode.id==="security"  ? "Correct check earns "+fmt(basePay())+" · mistake loses "+fmt(penaltyNow()) :
-    mode.id==="attendant" ? "Right food fast earns "+fmt(earnNow())+" + tip · wrong food earns $0" :
-                            "Flights 5 min–1 hour · longer flight = more pay";
+    mode.id==="security"  ? "Correct check +$1 · catch forbidden +$2 · mistake -$5" :
+    mode.id==="attendant" ? "Right food +$2 · wrong food $0 · all 24 = +$10 bonus" :
+                            "Flights 5 min–1 hour · landing pay only $20–$200";
   var nb=$("nextBox");
   if(player.airlines>=AIRLINES.length){
     nb.innerHTML="<div class='nt'>👑 You own ALL 350 airlines!</div>"+
@@ -1019,7 +1100,7 @@ function renderList(){
         "<button type='button' class='fleetbtn' data-fleet='"+i+"'>See all 50 models 👇</button>"+
         "<div class='fleetlist' id='fleet-"+i+"'></div>"+
         "<div class='cfoot' style='margin-top:10px'><div><div class='price'>"+fmt(AIRLINE_COST[i])+"</div>"+
-        "<div class='earn'>adds "+fmt(AIRLINE_EARN[i])+" to your pay per correct job</div></div>"+
+        "<div class='earn'>💰 Earning stays small — jobs pay only a little money</div></div>"+
         "<button type='button' class='selectbtn"+(isSel?" is-top":"")+"' data-select-btn='"+i+"'>"+
         (isSel?"✓ TOP AIRLINE":"⭐ USE THIS AIRLINE")+"</button>"+foot+"</div></article>";
     }
@@ -1041,8 +1122,8 @@ function renderList(){
       html+="<article class='card "+(have>0?"owned":"locked")+"'>"+
         "<div class='chead'><div class='rank'>#"+prank+"</div><div>"+
         "<div class='cname'>🛩️ "+escapeHtml(PLANES[i])+"</div>"+
-        "<div class='tier'>"+(prank<=9?"Tiny little plane":prank<=23?"Small plane":prank<=41?"Big plane":"Giant jumbo jet 👑")+"</div></div></div>"+
-        "<div class='fleetline'>Every airline has this model in its fleet of 50."+
+        "<div class='tier'>"+planeSizeLabel(i)+"</div></div></div>"+
+        "<div class='fleetline'>💺 Classes: <b>"+planeClassText(i)+"</b><br>Every airline has this model in its fleet of 50."+
         (have>0?" You have <b>"+have+"</b> of them — one from each of your "+have+" airlines."
                :" Buy an airline and you get this plane with it, plus the other 49 models!")+"</div>"+
         "<div class='cfoot'><div><div class='price'>Model value "+fmt(PLANE_COST[i])+"</div>"+
@@ -1129,6 +1210,10 @@ function floatAtEl(text,cls,el){
   var box=$("sceneBox"), r=el.getBoundingClientRect(), b=box.getBoundingClientRect();
   floatAt(text,cls,Math.max(4,r.left-b.left+r.width/2-34),Math.max(4,r.top-b.top-8));
 }
+/* EVERY reward is saved per registered name IMMEDIATELY: the money is
+   added and written to that name's save right away, so closing the
+   game, logging out with ✕, or reopening with the same name keeps it.
+   A different name has its own separate money and rewards. */
 function earnAt(amount,el){
   player.money+=amount; save(); renderHeader(); renderList();
   if(el) floatAtEl("+"+fmt(amount),"floatplus",el);
@@ -1434,7 +1519,7 @@ function renderSecurity(){
      "<div class='belt-wrap'><div class='xray-tunnel'>⬆ X-RAY TUNNEL ⬆</div><div class='belt' id='secBelt'></div></div>"+
      "<div class='sec-count' id='secCountB'></div></div>"+
    "</div><div class='streakline' id='secStreak'></div>"+
-   "<p class='scene-hint'>Correct check earns <b>"+fmt(basePay())+"</b>. Stopping a forbidden item earns double! "+
+   "<p class='scene-hint'>Correct check earns only <b>+$1</b>. Stopping a forbidden item earns <b>+$2</b>! "+
    "Letting a forbidden item through — or stopping a clean person — loses <b>"+fmt(penaltyNow())+"</b> and breaks your streak. "+
    "The queue gets faster and faster. This is NOT easy! 😈</p></div>";
   drawQueue(); drawBags(); drawSecCounts();
@@ -1476,7 +1561,7 @@ function drawSecCounts(){
   p.textContent="✓ Passengers checked: "+sec.checked;
   b.textContent="✓ Bags X-rayed: "+sec.scanned;
   if(st) st.textContent="🔥 Streak: "+sec.streak+" correct in a row"+
-    (sec.streak>0&&sec.streak%5===0?" — bonus! 🎉":"")+" · Total correct: "+sec.correct;
+    (sec.streak>0&&sec.streak%5===0?" 🔥":"")+" · Total correct: "+sec.correct;
 }
 function scanPerson(btn){
   if(sec.busyP||sec.pendingP) return;
@@ -1520,13 +1605,11 @@ function secDecide(kind,decision,btn){
   if(kind==="person") sec.pendingP=null; else sec.pendingB=null;
   if(correct){
     sec.streak++; sec.correct++;
-    var pay=basePay();
-    if(hasBad) pay=pay*2n; /* catching forbidden pays double */
-    if(sec.streak%5===0) pay=pay+basePay()*2n; /* streak bonus */
-    earnAt(pay,anchor);
+    var pay=hasBad?PAY.securityCatch:PAY.security; /* small: +$2 catch, +$1 clean */
+    earnAt(pay,anchor); /* reward saved to this name right away */
     toast(hasBad ? "🛑 STOPPED! "+pending.forbidden.icon+" "+pending.forbidden.name+
-                   " caught! You earned "+fmt(pay)+" 🎉"
-                 : "✅ Clean — let through. You earned "+fmt(pay));
+                   " caught! You earned +"+fmt(pay)+" 🎉"
+                 : "✅ Clean — let through. You earned +"+fmt(pay));
     if(anchor&&kind==="person") anchor.className="arch ok";
   }else{
     sec.streak=0;
@@ -1593,7 +1676,7 @@ function attTick(){
     p.patience--; changed=true;
     if(p.patience<=0){
       p.patience=0; p.angry=true; att.streak=0;
-      toast("😠 A passenger waited too long — no tip, streak broken! Serve them the right item!");
+      toast("😠 A passenger waited too long — streak broken! Serve them the right item for +$2!");
       var bub=document.querySelector("#seat-"+idx+" .bubble");
       if(bub) bub.textContent="😠"+p.want;
       save();
@@ -1617,6 +1700,9 @@ function drawCabin(){
    "<div class='cab-progress'>✈️ <b>"+escapeHtml(AIRLINES[selectedAirline()][0])+"</b> cabin<br>🍽️ <b>Served "+served+"/24 passengers</b> · Flight round "+att.round+
    " · 🔥 Streak "+att.streak+
    "<div class='bar'><i style='width:"+Math.round(served/24*100)+"%'></i></div></div>"+
+   "<div class='class-sections'>🛩️ Plane: <b>"+escapeHtml(PLANES[selectedModel()])+"</b> ("+planeSizeLabel(selectedModel())+")"+
+   "<br>Class sections on this plane: <b>"+planeClassText(selectedModel())+"</b>"+
+   modelSelectHTML("attModel")+"</div>"+
    "<div class='cab-ceiling'><span class='cab-light'></span><span class='cab-light'></span><span class='cab-light'></span></div>"+
    "<div class='cab-bins'><div class='cab-bin'></div><div class='cab-bin'></div></div>"+
    "<div class='cab-rows'>";
@@ -1647,8 +1733,8 @@ function drawCabin(){
      return "<button type='button' class='food-btn' data-act='food' data-food='"+f+
        "' aria-label='"+FOOD_NAMES[f]+"'>"+f+"</button>";
    }).join("")+"</div></div>"+
-   "<p class='scene-hint'>Serve ALL 24 passengers — not only one! Right item fast = "+fmt(earnNow())+
-   " + tip. Wrong item or too slow = no tip, streak broken. Passengers get impatient faster every round! 😈</p></div>";
+   "<p class='scene-hint'>Serve ALL 24 passengers — not only one! Right item = only <b>+$2</b> per passenger, "+
+   "finishing all 24 = small <b>+$10</b> bonus. Wrong item = $0, streak broken. Passengers get impatient faster every round! 😈</p></div>";
   $("sceneBody").innerHTML=html;
 }
 function selectPassenger(btn){
@@ -1679,16 +1765,15 @@ function chooseFood(food){
   var seat=$("seat-"+idx), trolley=$("trolley");
   flyItem(p.want,trolley,seat,function(){
     p.served=true; att.selected=null; att.streak++;
-    var tip = p.angry ? 0n : basePay()*BigInt(Math.round(p.patience/p.maxPatience*100))/100n;
-    var pay = earnNow()+tip;
-    if(att.streak%6===0) pay+=basePay()*2n;
-    earnAt(pay,seat);
+    var pay=PAY.attendant; /* small: +$2 per passenger, no tips, no streak money */
+    earnAt(pay,seat); /* reward saved to this name right away */
+    var finished=attServedCount()>=24;
+    if(finished) earnAt(PAY.attendantFinish,seat); /* small +$10 finish bonus, saved too */
     toast("😋 "+p.want+" "+FOOD_NAMES[p.want]+" served! +"+fmt(pay)+
-          (p.angry?" (no tip — too slow!)":tip>0n?" (includes "+fmt(tip)+" tip)":""));
+          (finished?" 🎉 ALL 24 served! Finish bonus +"+fmt(PAY.attendantFinish)+"! New flight coming…":""));
     att.busy=false;
-    if(attServedCount()>=24){
+    if(finished){
       drawCabin(); save();
-      toast("🎉 ALL 24 passengers served! New flight coming…");
       setTimeout(function(){
         if(player&&player.mode==="attendant"){ att.round++; attNewRound(); drawCabin(); save(); }
       },1900);
@@ -1724,7 +1809,7 @@ function defaultPilot(){
     lightsEvent:null,nextLightsAt:0,lightsStreak:0,
     altEvent:null,nextAltAt:0,
     question:null,nextQuestionAt:0,questionsRight:0,lastQuestion:-1,
-    crash:null,dangerWarnAt:0,flownMs:0,
+    crash:null,dangerWarnAt:0,flownMs:0,model:null,
     faults:{},touchdown:null,result:null,saveTick:0};
 }
 var pilot=defaultPilot();
@@ -1802,8 +1887,11 @@ function cockpitFrameHTML(label){
    "<i style='background:#0a9d58'></i><i style='background:#00c8ff'></i><i style='background:#ffd23f'></i>"+
    "<i style='background:#0a9d58'></i><i style='background:#e63946'></i></span></div>";
 }
+function planeNoseWidth(i){ /* small plane = small nose/wings, biggest plane = huge */
+  return ["","width:min(380px,76%)","width:min(460px,92%)","width:min(540px,106%)","width:min(600px,116%)","width:min(660px,126%)","width:min(720px,136%)"][planeTier(i)];
+}
 function planeNoseSVG(airlineLabel){
-  return "<svg class='plane-nose' viewBox='0 0 640 200' aria-hidden='true'>"+
+  return "<svg class='plane-nose' style='"+planeNoseWidth(selectedModel())+"' viewBox='0 0 640 200' aria-hidden='true'>"+
    "<polygon points='318,146 26,88 10,116 300,186' fill='#d7e1ec' stroke='#7f97ad' stroke-width='4'/>"+
    "<polygon points='322,146 614,88 630,116 340,186' fill='#d7e1ec' stroke='#7f97ad' stroke-width='4'/>"+
    "<polygon points='26,88 44,52 58,54 44,96' fill='#e63946'/>"+
@@ -1827,7 +1915,8 @@ function cockpitPreviewHTML(){
    "<div class='preview-cloud' style='top:22px;right:36%;width:52px;height:17px'></div>"+
    planeNoseSVG(AIRLINES[selectedAirline()][0])+
    "<div class='cockpit-label'>👨‍✈️ YOU ARE IN THE COCKPIT!</div>"+
-   "<div class='plane-chip'>✈️ your plane's nose + wings · sky outside ☁️</div>"+
+   "<div class='plane-chip'>✈️ "+escapeHtml(PLANES[selectedModel()])+" · "+planeSizeLabel(selectedModel())+
+   "<br>Classes: "+planeClassText(selectedModel())+"</div>"+
    "<div class='pillar-side pillar-left'></div><div class='pillar-side pillar-right'></div>"+
    "<div class='pillar'></div>"+
    "<div class='glareshield'><i style='background:#0a9d58'></i><i style='background:#ffb020'></i>"+
@@ -1846,13 +1935,17 @@ function renderPilot(){
        "<span class='rt'>✈️ "+escapeHtml(AIRLINES[selectedAirline()][0])+" · "+r.from+" → "+r.to+"</span><br>"+
        "⏱️ Flight time: <b>"+r.mins+" minutes</b> ("+fmtClock(r.mins*60000)+") — real time!<br>"+
        "⭕ "+ringCountFor(r.mins)+" golden rings to steer through<br>"+
-       "<span class='rpay'>💰 Landing pay: about "+fmt(routePay(r))+" + ring bonuses</span></button>";
+       "<span class='rpay'>💰 Landing pay: only about "+fmt(routePay(r))+" + tiny ring bonuses (+$5 each)</span></button>";
     }).join("");
     $("sceneBody").innerHTML="<div class='cockpit'>"+cockpitPreviewHTML()+
-     "<div class='pilot-msg'>👨‍✈️ You are sitting in the COCKPIT — choose your route, Captain!</div>"+
+     "<div class='pilot-msg'>👨‍✈️ You are sitting in the COCKPIT — choose your plane and route, Captain!</div>"+
+     "<div class='class-sections' style='color:#eaf5ff;margin-top:10px'>🛩️ Your plane: <b>"+escapeHtml(PLANES[selectedModel()])+
+     "</b> ("+planeSizeLabel(selectedModel())+") · Classes: <b>"+planeClassText(selectedModel())+"</b>"+
+     "<br><small>Classes follow the pattern one at a time: Tier 1 Economy only → Tier 2 + Premium Economy → Tier 3 + Business → Tier 4 + First → Tier 5 + Royal Suite → Tier 6 biggest, all six + VIP!</small>"+
+     modelSelectHTML("pilotModel")+"</div>"+
      "<p class='scene-hint' style='color:#eaf5ff'>⭐ Top flights: <b>"+escapeHtml(AIRLINES[selectedAirline()][0])+
      "</b> — auto airline, no need to choose underneath. Press another airline card below to change. Flight times are <b>5 minutes to 1 hour</b> of real time — "+
-     "not 30 seconds! Longer flight = more pay. You steer with the big yoke wheel: "+
+     "not 30 seconds! Landing pay is small — only $20 for 5 minutes up to $200 for 1 hour, you can't earn so much money! You steer with the big yoke wheel: "+
      "◀ left ▶ right, push forward/down = nose down, pull back = nose up. Beside the yoke is the 🎚️ THROTTLE — drag it up to go faster, down to go slower. "+
      "You sit INSIDE THE COCKPIT: big windows with the plane's nose and wings and the sky outside, dashboard gauges and screens in front of you, yoke and throttle beside it! Sometimes ATC orders 💡 LIGHTS ON/OFF and asks ❓ questions. "+
      "Keep diving into the ground and you CRASH like real life! 💥</p>"+
@@ -1878,7 +1971,7 @@ function renderPilot(){
      "<div id='cloudLayer'></div><div id='ringLayer'></div>"+
    "</div><div class='speed-streaks' id='speedStreaks'></div>"+
    /* THE PLANE ITSELF: nose + wings + engines, banking with the yoke */
-   "<svg class='plane-nose' id='planeNose' viewBox='0 0 640 200' aria-hidden='true'>"+
+   "<svg class='plane-nose' id='planeNose' style='"+planeNoseWidth(pilot.model==null?selectedModel():pilot.model)+"' viewBox='0 0 640 200' aria-hidden='true'>"+
     "<polygon class='beam' points='66,104 0,190 150,190' fill='rgba(255,240,150,.55)'/>"+
     "<polygon class='beam' points='574,104 490,190 640,190' fill='rgba(255,240,150,.55)'/>"+
     "<polygon points='318,146 26,88 10,116 300,186' fill='#d7e1ec' stroke='#7f97ad' stroke-width='4'/>"+
@@ -1963,7 +2056,9 @@ function renderPilot(){
     "</div>"+
     "<div class='cockpit-btns'>"+btns+"</div>"+
    "</div>"+
-   "<p class='scene-hint' style='color:#eaf5ff'>Airline: <b>"+escapeHtml(AIRLINES[pilot.airline==null?selectedAirline():pilot.airline][0])+"</b> · Route: <b>"+r.from+" → "+r.to+"</b> · flight time <b>"+
+   "<p class='scene-hint' style='color:#eaf5ff'>Airline: <b>"+escapeHtml(AIRLINES[pilot.airline==null?selectedAirline():pilot.airline][0])+"</b> · Plane: <b>"+
+   escapeHtml(PLANES[pilot.model==null?selectedModel():pilot.model])+"</b> ("+planeSizeLabel(pilot.model==null?selectedModel():pilot.model)+
+   ", classes: "+planeClassText(pilot.model==null?selectedModel():pilot.model)+") · Route: <b>"+r.from+" → "+r.to+"</b> · flight time <b>"+
    r.mins+" minutes</b>. All the buttons really work — engine, flaps, gear, brakes, autopilot, lights, "+
    "seatbelt sign, radio and reverse thrust. The 🎚️ THROTTLE beside the yoke controls your speed — drag it up for faster, down for slower. "+
    "Your altitude is in FEET — real planes cruise at 30,000–40,000 feet. Sometimes ATC tells you to climb or descend to a number of feet, turn the 💡 LIGHTS ON or OFF, and sometimes a ❓ question pops up — do it for a bonus! "+
@@ -2355,7 +2450,7 @@ function pilotTick(){
               pilot.holdMs+=dt*1000;
               if(pilot.holdMs>=800){
                 ring.done=true; ring.active=false; pilot.holdMs=0; pilot.ringsDone++;
-                var bonus=basePay()*3n;
+                var bonus=PAY.ring; /* tiny +$5 */
                 pilot.msg="🎯 Through the ring! +"+fmt(bonus)+" ("+pilot.ringsDone+"/"+pilot.rings.length+")";
                 earnAt(bonus,$("windshield"));
                 toast(pilot.msg); save();
@@ -2434,7 +2529,7 @@ function pilotEvents(elapsed){
       pilot.nextAltAt=elapsed+70000+Math.random()*30000;
       pilot.nextLightsAt=Math.max(pilot.nextLightsAt,elapsed+12000);
       pilot.nextQuestionAt=Math.max(pilot.nextQuestionAt,elapsed+12000);
-      var bonus=basePay()*2n;
+      var bonus=PAY.altitude; /* tiny +$2 */
       pilot.msg="✅ You reached "+fmtFeet(target)+"! Bonus +"+fmt(bonus)+" 🎉";
       earnAt(bonus,$("windshield"));
       toast(pilot.msg); save();
@@ -2506,7 +2601,7 @@ function answerPilotQuestion(i){
   pilot.nextAltAt=Math.max(pilot.nextAltAt,elapsed+12000);
   if(i===q.correct){
     pilot.questionsRight++;
-    var bonus=basePay()*2n;
+    var bonus=PAY.question; /* tiny +$2 */
     pilot.msg="✅ Correct, Captain! Bonus +"+fmt(bonus)+" 🎉";
     earnAt(bonus,$("windshield"));
   }else{
@@ -2593,12 +2688,12 @@ function pilotFinish(){
   pilot.msg="🎉 Flight finished, Captain!";
   pilot.atc="📻 ATC: Welcome to "+r.to+", "+player.name+"!";
   earnAt(pay,$("windshield"));
-  toast("🛬 Landed at "+r.to+"! You earned "+fmt(pay));
+  toast("🛬 Landed at "+r.to+"! You earned +"+fmt(pay));
   save(); pilotUI();
 }
 function pilotChooseRoute(i){
   pilot=defaultPilot();
-  pilot.route=i; pilot.stage="ground"; pilot.airline=selectedAirline();
+  pilot.route=i; pilot.stage="ground"; pilot.airline=selectedAirline(); pilot.model=selectedModel();
   pilot.durationMs=ROUTES[i].mins*60000;
   pilot.msg="👨‍✈️ "+AIRLINES[pilot.airline][0]+" · "+ROUTES[i].from+" → "+ROUTES[i].to+" · flight time "+ROUTES[i].mins+
             " minutes. Do the checklist, Captain!";
@@ -2663,7 +2758,7 @@ function pilotButton(btn){
         pilot.nextLightsAt=elapsed+50000+Math.random()*25000;
         pilot.nextQuestionAt=Math.max(pilot.nextQuestionAt,elapsed+12000);
         pilot.nextAltAt=Math.max(pilot.nextAltAt,elapsed+12000);
-        var bonus=basePay()*2n;
+        var bonus=PAY.lights; /* tiny +$1 */
         pilot.msg="💡 Correct! Lights "+(pilot.lights?"ON":"OFF")+" ✓ Bonus +"+fmt(bonus)+
           (pilot.lightsStreak>1?" · streak ×"+pilot.lightsStreak+" 🔥":"");
         earnAt(bonus,$("windshield"));
@@ -2786,11 +2881,8 @@ document.addEventListener("keyup",function(e){
 /* ---------- PASSENGER: own the airline first, choose route+seat, pay, fly 5 min–1 hour ---------- */
 function defaultPax(){ return {airline:null,seat:null,route:0,flights:0,landedInfo:null}; }
 var pax=defaultPax();
-var SEAT_CLASSES=[
- {id:"first",   label:"👑 FIRST CLASS",    rows:[1,2],                    letters:["A","C","D","F"],          mult:10n},
- {id:"business",label:"💼 BUSINESS CLASS", rows:[3,4,5],                  letters:["A","C","D","F"],          mult:4n},
- {id:"economy", label:"💺 ECONOMY CLASS",  rows:[6,7,8,9,10,11,12,13,14,15],letters:["A","B","C","D","E","F"], mult:1n}
-];
+/* seat classes come from PLANE_CLASSES: only the classes THIS plane
+   really has are shown, following the pattern one class at a time by tier */
 function ticketBase(i){ var b=AIRLINE_COST[i]/100n; return b<50n?50n:b; }
 function ticketPrice(airline,cls,route){
   /* longer route = pricier ticket: 5 min ×1.5 … 60 min ×7 */
@@ -2813,7 +2905,8 @@ function renderPassenger(){
      "<div class='lockbig'>🛬🎉</div>"+
      "<h3 style='font-size:23px;margin:8px 0'>You landed in "+escapeHtml(li.to)+"!</h3>"+
      "<p style='font-weight:700;line-height:1.55'>Flight time was <b>"+li.mins+" minutes</b> on "+
-     escapeHtml(li.airline)+", seat "+li.seat+". Ticket cost <b>"+fmt(BigInt(li.price))+"</b>.</p>"+
+     escapeHtml(li.airline)+" "+escapeHtml(PLANES[li.model==null?47:li.model])+", "+
+     classById(li.cls).label+", seat "+li.seat+". Ticket cost <b>"+fmt(BigInt(li.price))+"</b>.</p>"+
      "<button type='button' id='flyTicketBtn' data-act='pax-again'>✈️ CHOOSE ANOTHER FLIGHT</button>"+
      "</div></div>";
     return;
@@ -2840,6 +2933,8 @@ function renderPassenger(){
      "</div></div>";
     return;
   }
+  if(pax.seat && !planeClasses(selectedModel()).some(function(c){return c.id===pax.seat.cls;}))
+    pax.seat=null; /* that class does not exist on this plane */
   var routeOpts=ROUTES.map(function(r,i){
     return "<option value='"+i+"'"+(i===pax.route?" selected":"")+">✈️ "+escapeHtml(AIRLINES[sel][0])+" · "+r.from+" → "+r.to+
       " · flight time "+r.mins+" minutes ("+fmtClock(r.mins*60000)+")</option>";
@@ -2849,11 +2944,17 @@ function renderPassenger(){
    "<div class='auto-airline'>✈️ #"+(sel+1)+" "+escapeHtml(AIRLINES[sel][0])+" ("+escapeHtml(AIRLINES[sel][1])+") ✓ YOURS"+
    (isDefunct(sel)?"<small>"+defunctLabel(sel)+" — in this game you can still fly it!</small>":"")+
    "<small>No need to choose underneath — press another airline card below and your top flights change automatically.</small></div>"+
-   "<label class='pax-label' for='paxRoute' style='margin-top:14px'>2️⃣ Choose your route — flight times are 5 minutes to 1 hour, for real ⏱️</label>"+
+   "<label class='pax-label' for='paxModel' style='margin-top:14px'>2️⃣ Choose your plane — different planes have different classes! 🛩️</label>"+
+   modelSelectHTML("paxModel")+
+   "<div class='class-sections' style='margin-top:8px'>🛩️ <b>"+escapeHtml(PLANES[selectedModel()])+"</b> ("+
+   planeSizeLabel(selectedModel())+")<br>Classes on this plane: <b>"+planeClassText(selectedModel())+"</b>"+
+   (planeTier(selectedModel())===1?"<br>Smallest plane — Economy only, like real life!":planeTier(selectedModel())===2?"<br>Next size up — Economy + Premium Economy, the pattern goes on!":"")+"</div>"+
+   "<label class='pax-label' for='paxRoute' style='margin-top:14px'>3️⃣ Choose your route — flight times are 5 minutes to 1 hour, for real ⏱️</label>"+
    "<select id='paxRoute'>"+routeOpts+"</select>"+
-   "<div class='pax-label' style='margin-top:15px'>3️⃣ Choose your seat inside the "+escapeHtml(AIRLINES[sel][0])+" plane 👇</div>"+
+   "<div class='pax-label' style='margin-top:15px'>4️⃣ Choose your seat inside the "+escapeHtml(PLANES[selectedModel()])+" 👇</div>"+
    seatMapHTML()+
-   "<div class='legend'><span>👑 First</span><span>💼 Business</span><span>💺 Economy</span>"+
+   "<div class='legend'>"+planeClasses(selectedModel()).slice().reverse().map(function(c){
+      return "<span>"+c.label+"</span>";}).join("")+
    "<span>👤 Another passenger</span><span>🟧 Your seat</span></div>"+
    "<div class='ticket' id='ticketBox'></div>"+
    "<p class='scene-hint'>Passengers pay for their tickets — flying makes your money go DOWN! 🎟️ "+
@@ -2861,25 +2962,28 @@ function renderPassenger(){
   drawTicket();
 }
 function seatMapHTML(){
-  var rand=seededRand((pax.airline+1)*7919+pax.flights*104729+13);
+  var rand=seededRand((pax.airline+1)*7919+pax.flights*104729+selectedModel()*131+13);
   var route=ROUTES[pax.route];
-  var html="<div class='seatmap'><div class='nose-label'>✈️ FRONT OF PLANE · COCKPIT 👨‍✈️</div>";
-  SEAT_CLASSES.forEach(function(cls){
+  var html="<div class='seatmap'><div class='nose-label'>✈️ FRONT OF PLANE · COCKPIT 👨‍✈️<br>"+
+    escapeHtml(PLANES[selectedModel()])+" · "+planeSizeLabel(selectedModel())+"</div>";
+  var rowNum=0;
+  planeClasses(selectedModel()).forEach(function(cls){
     html+="<div class='class-label'><span>"+cls.label+"</span><span>"+
       fmt(ticketPrice(pax.airline,cls,route))+"</span></div>";
-    cls.rows.forEach(function(row){
-      html+="<div class='seat-row "+(cls.letters.length===4?"r22":"r33")+"'>";
+    for(var rr=0;rr<cls.rowCount;rr++){
+      var row=++rowNum;
+      html+="<div class='seat-row "+(cls.letters.length===2?"r11":cls.letters.length===4?"r22":"r33")+"'>";
       cls.letters.forEach(function(letter,li){
         if(li===cls.letters.length/2) html+="<div class='rownum'>"+row+"</div>";
         var seatId=row+letter, taken=rand()<0.35;
         var sel=pax.seat&&pax.seat.id===seatId;
         html+="<button type='button' class='seat "+cls.id+(taken?" taken":"")+(sel?" sel":"")+
          "' data-act='seat' data-seat='"+seatId+"' data-cls='"+cls.id+"' data-taken='"+(taken?1:0)+
-         "' aria-label='Seat "+seatId+", "+cls.id+(taken?", taken by another passenger":"")+"'>"+
+         "' aria-label='Seat "+seatId+", "+cls.name+(taken?", taken by another passenger":"")+"'>"+
          (taken?"👤":sel?"✓ "+letter:letter)+"</button>";
       });
       html+="</div>";
-    });
+    }
   });
   return html+"</div>";
 }
@@ -2889,6 +2993,8 @@ function drawTicket(){
   var head="<h3>🎟️ Your ticket</h3><div class='tline'>Airline: <b>#"+(a+1)+" "+
     escapeHtml(AIRLINES[a][0])+"</b> ("+escapeHtml(AIRLINES[a][1])+")"+
     (isDefunct(a)?" · "+defunctLabel(a):"")+"</div>"+
+    "<div class='tline'>Plane: <b>"+escapeHtml(PLANES[selectedModel()])+"</b> ("+
+    planeSizeLabel(selectedModel())+") · Classes: "+planeClassText(selectedModel())+"</div>"+
     "<div class='tline'>Route: <b>"+route.from+" → "+route.to+"</b> · ⏱️ flight time <b>"+
     route.mins+" minutes</b> ("+fmtClock(route.mins*60000)+")</div>";
   if(!pax.seat){
@@ -2896,7 +3002,7 @@ function drawTicket(){
      "<button type='button' id='flyTicketBtn' data-act='fly-ticket' disabled>Choose a seat first</button>";
     return;
   }
-  var cls=SEAT_CLASSES.filter(function(c){return c.id===pax.seat.cls;})[0];
+  var cls=classById(pax.seat.cls);
   var price=ticketPrice(a,cls,route), afford=player.money>=price;
   box.innerHTML=head+
    "<div class='tline'>Seat: <b>"+pax.seat.id+"</b> · "+cls.label+" · "+
@@ -2923,13 +3029,14 @@ function pickSeat(btn){
   });
   btn.classList.add("sel");
   btn.textContent="✓ "+pax.seat.id.slice(-1);
+  toast("💺 Seat "+pax.seat.id+" · "+classById(pax.seat.cls).label+" on the "+PLANES[selectedModel()]);
   save(); drawTicket();
 }
 function flyTicket(){
   if(player.paxFlight||!pax.seat) return;
   var a=pax.airline, route=ROUTES[pax.route];
   if(a>=player.airlines){ toast("🔒 Own this airline first!"); return; }
-  var cls=SEAT_CLASSES.filter(function(c){return c.id===pax.seat.cls;})[0];
+  var cls=classById(pax.seat.cls);
   var price=ticketPrice(a,cls,route);
   if(player.money<price){
     toast("🎟️ Ticket is "+fmt(price)+" — you need "+fmt(price-player.money)+" more. No money taken!");
@@ -2937,7 +3044,7 @@ function flyTicket(){
     return;
   }
   player.money-=price;
-  player.paxFlight={airline:a,seat:pax.seat.id,cls:pax.seat.cls,route:pax.route,
+  player.paxFlight={airline:a,model:selectedModel(),seat:pax.seat.id,cls:pax.seat.cls,route:pax.route,
     startedAt:Date.now(),durationMs:route.mins*60000,price:price.toString()};
   save(); renderHeader(); renderModes(); renderList();
   toast("🎟️ Ticket paid −"+fmt(price)+" · "+route.mins+" minute flight to "+route.to+"!");
@@ -2954,7 +3061,8 @@ function renderPaxFlight(){
    "<div class='fv-wing'></div><div class='fv-engine'></div><div class='fv-winglet'></div></div>"+
    "<div style='text-align:center;font-weight:900;margin-top:8px'>🪟 Look out of your window: "+
    "the sky, clouds rushing past, the plane's wing, and the ground far below! ✈️</div>"+
-   "<div class='fv-caption'>☁️ Flying on "+escapeHtml(AIRLINES[f.airline][0])+" · seat "+f.seat+
+   "<div class='fv-caption'>☁️ Flying on "+escapeHtml(AIRLINES[f.airline][0])+" "+
+   escapeHtml(PLANES[f.model==null?47:f.model])+" · "+classById(f.cls).label+" · seat "+f.seat+
    "<br>"+route.from+" → "+route.to+"</div>"+
    "<div class='pax-timer' id='paxTimer'></div>"+
    "<div class='fv-paid'>Ticket paid: −"+fmt(BigInt(f.price))+"</div>"+
@@ -2981,7 +3089,7 @@ function paxTimerTick(){
 function paxLanded(){
   var f=player.paxFlight, route=ROUTES[f.route];
   pax.landedInfo={to:route.to,mins:route.mins,airline:AIRLINES[f.airline][0],
-                  seat:f.seat,price:f.price};
+                  model:(f.model==null?47:f.model),cls:f.cls,seat:f.seat,price:f.price};
   player.paxFlight=null;
   pax.flights++; pax.seat=null;
   save();
@@ -3008,6 +3116,14 @@ $("sceneBody").addEventListener("click",function(e){
   else if(act==="pax-again"){ pax.landedInfo=null; save(); renderPassenger(); }
 });
 $("sceneBody").addEventListener("change",function(e){
+  if((e.target.id==="paxModel"||e.target.id==="attModel"||e.target.id==="pilotModel")&&player){
+    player.planeModel=Math.min(PLANES.length-1,Math.max(0,+e.target.value|0));
+    pax.seat=null; /* seat classes change with the plane */
+    save(); renderScene();
+    toast("🛩️ "+PLANES[selectedModel()]+" ("+planeSizeLabel(selectedModel())+
+          ") — classes: "+planeClassText(selectedModel()));
+    return;
+  }
   if(e.target.id==="paxRoute"&&player){
     pax.route=+e.target.value; save();
     renderPassenger();
@@ -3044,10 +3160,13 @@ $("list").addEventListener("click", function(e){
     }
     var ownedFleet=fi<player.airlines;
     box.innerHTML="<div style='font-weight:900;margin-bottom:8px'>"+escapeHtml(AIRLINES[fi][0])+
-      " fleet — 50 models"+(ownedFleet?" (all yours ✓)":"")+"</div>"+
+      " fleet — 50 models"+(ownedFleet?" (all yours ✓)":"")+
+      "<br><small>Classes follow the pattern one at a time: Tier 1 Economy only, Tier 2 + Premium Economy, "+
+      "Tier 3 + Business, Tier 4 + First, Tier 5 + Royal Suite, Tier 6 biggest planes all six + VIP</small></div>"+
       PLANES.map(function(m,mi){
         return "<span class='model"+(ownedFleet?" have":"")+"'>"+(mi+1)+". "+
-          escapeHtml(AIRLINES[fi][0])+" "+escapeHtml(m)+(ownedFleet?" ✓":"")+"</span>";
+          escapeHtml(AIRLINES[fi][0])+" "+escapeHtml(m)+(ownedFleet?" ✓":"")+
+          "<br>💺 "+planeSizeLabel(mi)+" · Classes: <b>"+planeClassText(mi)+"</b></span>";
       }).join("");
     box.classList.add("open"); bf.textContent="Hide the 50 models 👆";
     return;
