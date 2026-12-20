@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Trevorwita — Cube Average</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eef2ff; --panel:#ffffff; --panel2:#f6f8ff; --ink:#17203a; --muted:#5b6785;
+    --line:#d9e0f5; --shadow:0 14px 34px rgba(35,48,110,.14);
+    --red:#e53935; --orange:#fb8c00; --yellow:#fdd835; --green:#43a047; --blue:#1e88e5; --purple:#8e24aa;
+    --accent:#1e88e5; --accent-ink:#fff; --good:#2e7d32; --bad:#c62828;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1226; --panel:#171e3a; --panel2:#1d2749; --ink:#f2f5ff; --muted:#a9b4d6;
+      --line:#2c3866; --shadow:0 14px 34px rgba(0,0,0,.45);
+      --accent:#42a5f5; --good:#81c784; --bad:#ef9a9a;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 16px 40px}
+
+  /* ---------- top bar : Switch amount lives in the corner ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .cube{flex:0 0 auto;width:48px;height:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
+    background:#111;border-radius:11px;padding:4px;box-shadow:var(--shadow)}
+  .cube i{border-radius:3px}
+  .cube i:nth-child(1){background:var(--red)} .cube i:nth-child(2){background:#fff}
+  .cube i:nth-child(3){background:var(--blue)} .cube i:nth-child(4){background:var(--yellow)}
+  .cube i:nth-child(5){background:var(--orange)} .cube i:nth-child(6){background:var(--green)}
+  .cube i:nth-child(7){background:var(--blue)} .cube i:nth-child(8){background:var(--red)}
+  .cube i:nth-child(9){background:#fff}
+  .titles{min-width:0;flex:1}
+  h1{font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(26px,6vw,40px);line-height:1;margin:0}
+  .sub{color:var(--muted);font-weight:800;margin:3px 0 0;font-size:14px}
+  #switchBtn{
+    flex:0 0 auto;border:0;border-radius:999px;padding:12px 18px;
+    background:var(--ink);color:var(--bg);font-weight:900;font-size:16px;box-shadow:var(--shadow);
+  }
+  #switchBtn:active{transform:scale(.97)}
+  @media (max-width:520px){
+    .sub{display:none}
+    #switchBtn{padding:11px 14px;font-size:15px}
+  }
+
+  /* ---------- average hero ---------- */
+  .hero{
+    background:var(--panel);border:2px solid var(--line);border-radius:26px;
+    box-shadow:var(--shadow);padding:22px 18px 18px;text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;
+    background:linear-gradient(90deg,var(--red) 0 16.6%,var(--orange) 16.6% 33.3%,var(--yellow) 33.3% 50%,var(--green) 50% 66.6%,var(--blue) 66.6% 83.3%,#fff 83.3% 100%)}
+  .hero .label{font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-size:13px;margin-top:4px}
+  #avg{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1.02;
+    font-size:clamp(56px,15vw,104px);margin:2px 0 0;font-variant-numeric:tabular-nums}
+  #avg small{font-size:.38em;color:var(--muted);font-weight:700}
+  #avgNote{margin:4px 0 0;color:var(--muted);font-weight:800;min-height:22px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+  .stat{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:9px 16px;min-width:118px}
+  .stat b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em}
+
+  /* ---------- numbers choice ---------- */
+  .numbersCard{margin-top:16px;background:var(--panel);border:2px solid var(--line);
+    border-radius:26px;box-shadow:var(--shadow);padding:16px 18px 18px}
+  .numbersCard h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0;font-size:24px;text-align:center}
+  .numbersCard p{margin:2px 0 12px;color:var(--muted);font-weight:800;text-align:center}
+  .numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .numberBtn{min-width:0;border:3px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:20px;padding:10px 4px 9px;font-weight:900;min-height:64px}
+  .numberBtn b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:26px;line-height:1.1}
+  .numberBtn span{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .numberBtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+  .numberBtn[aria-pressed="true"] span{color:#e3f2fd}
+  @media (max-width:520px){
+    .numbers{gap:8px}
+    .numberBtn b{font-size:19px}
+    .numberBtn span{font-size:14px}
+    .numbersCard{padding:14px 12px 16px}
+  }
+
+  /* ---------- timer ---------- */
+  .timerCard{margin-top:16px;background:var(--panel);border:2px solid var(--line);
+    border-radius:26px;box-shadow:var(--shadow);padding:18px;text-align:center}
+  .timerCard h2,.spotsHead h2{font-family:"Baloo 2",system-ui,sans-serif;margin:0;font-size:24px}
+  .timerCard p{margin:2px 0 12px;color:var(--muted);font-weight:800}
+  #timerBtn{
+    width:100%;border:0;border-radius:22px;padding:20px 12px 16px;
+    background:var(--green);color:#fff;box-shadow:var(--shadow);touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  #timerBtn.running{background:var(--red)}
+  #timerBtn:active{transform:scale(.99)}
+  #timerTime{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;
+    font-size:clamp(52px,14vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+  #timerAction{display:block;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:15px;margin-top:6px}
+  #timerMsg{min-height:24px;margin:12px 0 0;font-weight:900;color:var(--good)}
+
+  /* ---------- spots ---------- */
+  .spotsHead{display:flex;align-items:center;gap:12px;margin:26px 2px 12px}
+  .spotsHead h2{flex:1}
+  #clearBtn{border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:999px;padding:9px 16px;font-weight:900}
+  #clearBtn.armed{background:var(--red);border-color:var(--red);color:#fff}
+  .spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  @media (max-width:520px){.spots{grid-template-columns:1fr 1fr}}
+  .spot{background:var(--panel);border:2px solid var(--line);border-radius:20px;
+    padding:12px 12px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .spot::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:var(--c)}
+  .spot .num{font-weight:900;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+  .spot .field{display:flex;align-items:baseline;gap:4px;margin-top:6px}
+  .spot input{
+    width:100%;min-width:0;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--ink);
+    font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:32px;padding:2px 0 4px;
+    font-variant-numeric:tabular-nums;outline:none;border-radius:0;
+  }
+  .spot input:focus{border-bottom-color:var(--accent)}
+  .spot input::placeholder{color:var(--muted);opacity:.45}
+  .spot .unit{font-weight:900;color:var(--muted)}
+  .spot.filled{border-color:var(--c)}
+  .spot.invalid input{border-bottom-color:var(--bad);color:var(--bad)}
+  .spot .tag{min-height:18px;font-size:12px;font-weight:900;margin-top:5px;color:var(--muted)}
+  .spot.best .tag{color:var(--good)}
+  .spot.flash{animation:flash .7s ease}
+  @keyframes flash{0%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.spot.flash{animation:none}#switchBtn:active,#timerBtn:active{transform:none}}
+
+  .hint{color:var(--muted);font-weight:800;text-align:center;margin:22px 8px 0;line-height:1.5}
+
+  /* ---------- switch amount sheet ---------- */
+  .backdrop{position:fixed;inset:0;background:rgba(8,12,30,.55);display:none;
+    align-items:flex-end;justify-content:center;z-index:50;padding:0}
+  .backdrop.open{display:flex}
+  .sheet{background:var(--panel);color:var(--ink);width:min(560px,100%);
+    border-radius:28px 28px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-shadow:var(--shadow)}
+  @media (min-width:640px){.backdrop{align-items:center;padding:20px}.sheet{border-radius:28px}}
+  .sheetHead{display:flex;align-items:center;gap:10px}
+  .sheetHead h2{flex:1;font-family:"Baloo 2",system-ui,sans-serif;font-size:28px;margin:0}
+  #closeSheet{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-size:20px;font-weight:900;line-height:1}
+  .sheet p{color:var(--muted);font-weight:800;margin:4px 0 14px}
+  .amounts{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media (max-width:520px){.amounts{grid-template-columns:repeat(3,1fr)}}
+  .amount{border:3px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:20px;padding:14px 4px 11px;font-weight:900}
+  .amount b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:34px;line-height:1}
+  .amount span{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .amount[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+  .amount[aria-pressed="true"] span{color:#e3f2fd}
+</style>
+</head>
+<body>
+<main class="wrap" id="front">
+  <div class="topbar">
+    <div class="cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="titles">
+      <h1>Cube Average</h1>
+      <p class="sub">Put in your timings — get your average.</p>
+    </div>
+    <button id="switchBtn" type="button">Switch amount</button>
+  </div>
+
+  <section class="hero" id="hero" aria-live="polite">
+    <div class="label" id="avgLabel">Average of 5</div>
+    <div id="avg">--<small> s</small></div>
+    <p id="avgNote">Fill in a spot below to start.</p>
+    <div class="stats">
+      <div class="stat"><b id="statFilled">0 / 5</b><span>Spots filled</span></div>
+      <div class="stat"><b id="statBest">--</b><span>Best time</span></div>
+      <div class="stat"><b id="statSlow">--</b><span>Slowest</span></div>
+    </div>
+  </section>
+
+  <section class="numbersCard" aria-label="How many numbers">
+    <h2>How many numbers?</h2>
+    <p>Like a normal timer — 5 numbers is minutes : seconds . mini-seconds, like <b>1:05.20</b></p>
+    <div class="numbers" id="numbers">
+      <button type="button" class="numberBtn" data-n="3" aria-pressed="true"><b>3 numbers</b><span>?.??</span></button>
+      <button type="button" class="numberBtn" data-n="4" aria-pressed="false"><b>4 numbers</b><span>??.??</span></button>
+      <button type="button" class="numberBtn" data-n="5" aria-pressed="false"><b>5 numbers</b><span>?:??.??</span></button>
+    </div>
+  </section>
+
+  <section class="timerCard">
+    <h2>Timer</h2>
+    <p>Tap to start, tap again to stop. Your time goes into the next empty spot.</p>
+    <button id="timerBtn" type="button" aria-label="Start timer">
+      <span id="timerTime">0.00</span>
+      <span id="timerAction">Tap to start</span>
+    </button>
+    <p id="timerMsg" aria-live="polite"></p>
+  </section>
+
+  <div class="spotsHead">
+    <h2 id="spotsTitle">Your 5 spots</h2>
+    <button id="clearBtn" type="button">Clear all</button>
+  </div>
+  <section class="spots" id="spots" aria-label="Timing spots"></section>
+
+  <p class="hint">Type a time like <b>0.37</b> or <b>12.34</b>, or minutes like <b>1:05.20</b> (1 minute, 5 seconds, 20 mini-seconds). Typing <b>1.05.20</b> works too.<br>
+  Double-click the front screen — or press <b>Switch amount</b> in the corner — to change how many spots you have.</p>
+</main>
+
+<div class="backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h2 id="sheetTitle">Switch amount</h2>
+      <button id="closeSheet" type="button" aria-label="Close">✕</button>
+    </div>
+    <p>How many spots do you want?</p>
+    <div class="amounts" id="amounts"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var AMOUNTS=[3,5,10,15,20];
+  var COLORS=["var(--red)","var(--orange)","var(--yellow)","var(--green)","var(--blue)","var(--purple)"];
+  var amount=5;
+  var numbersMode=3; /* 3 = ?.?? , 4 = ??.?? , 5 = minutes.seconds.mini-seconds ?. ??.?? */
+  var lastElapsed=0;
+  var values=[]; for(var i=0;i<20;i++) values.push("");
+
+  var spotsEl=document.getElementById("spots");
+  var avgEl=document.getElementById("avg");
+  var avgLabel=document.getElementById("avgLabel");
+  var avgNote=document.getElementById("avgNote");
+  var spotsTitle=document.getElementById("spotsTitle");
+  var statFilled=document.getElementById("statFilled");
+  var statBest=document.getElementById("statBest");
+  var statSlow=document.getElementById("statSlow");
+  var backdrop=document.getElementById("backdrop");
+  var amountsEl=document.getElementById("amounts");
+  var timerBtn=document.getElementById("timerBtn");
+  var timerTime=document.getElementById("timerTime");
+  var timerAction=document.getElementById("timerAction");
+  var timerMsg=document.getElementById("timerMsg");
+  var clearBtn=document.getElementById("clearBtn");
+
+  /* Parse "0.37", "12.34", "1.05.20" (minutes.seconds.mini-seconds)
+     and "1:05.20" -> seconds, or null when empty, NaN when not a time */
+  function parseTime(s){
+    s=String(s).trim().replace(/,/g,".");
+    if(!s) return null;
+    var m, total;
+    if((m=s.match(/^(\d+)\.(\d{1,2})\.(\d{1,3})$/))){        /* 1.05.20 */
+      if(Number(m[2])>=60) return NaN;
+      total=Number(m[1])*60 + Number(m[2]) + Number(m[3])/Math.pow(10,m[3].length);
+    }else if((m=s.match(/^(\d+):(\d{1,2})(?:\.(\d{1,3}))?$/))){ /* 1:05.20 */
+      if(Number(m[2])>=60) return NaN;
+      total=Number(m[1])*60 + Number(m[2]) + (m[3]?Number(m[3])/Math.pow(10,m[3].length):0);
+    }else if((m=s.match(/^(\d+)(?:\.(\d{1,3}))?$/))){          /* 0.37 / 12.34 / 12 */
+      total=Number(m[1]) + (m[2]?Number(m[2])/Math.pow(10,m[2].length):0);
+    }else return NaN;
+    return total>0?total:NaN;
+  }
+  function pad2(n){ return (n<10?"0":"")+n; }
+  /* Show a time in the chosen numbers format:
+     3 numbers ?.??  |  4 numbers ??.??  |  5 numbers minutes.seconds.mini-seconds */
+  function fmt(sec){
+    if(sec==null||isNaN(sec)) return "--";
+    var cs=Math.round(sec*100);               /* total mini-seconds */
+    var mini=cs%100, wholeSec=Math.floor(cs/100);
+    if(numbersMode===5){
+      var mins=Math.floor(wholeSec/60), secs=wholeSec%60;
+      return mins+":"+pad2(secs)+"."+pad2(mini);
+    }
+    if(numbersMode===4) return pad2(wholeSec)+"."+pad2(mini);
+    return wholeSec+"."+pad2(mini);
+  }
+
+  function renderSpots(flashIndex){
+    spotsEl.innerHTML="";
+    for(var i=0;i<amount;i++){
+      (function(i){
+        var card=document.createElement("div");
+        card.className="spot";
+        card.style.setProperty("--c",COLORS[i%COLORS.length]);
+        if(i===flashIndex) card.className+=" flash";
+        var num=document.createElement("div");
+        num.className="num"; num.textContent="Spot "+(i+1);
+        var field=document.createElement("div"); field.className="field";
+        var input=document.createElement("input");
+        input.type="text"; input.inputMode="decimal"; input.placeholder=numbersMode===5?"0:00.00":(numbersMode===4?"00.00":"0.00");
+        input.value=values[i];
+        input.setAttribute("aria-label","Spot "+(i+1)+" time in seconds");
+        input.autocomplete="off";
+        var unit=document.createElement("span"); unit.className="unit"; unit.textContent="s";
+        var tag=document.createElement("div"); tag.className="tag";
+        field.appendChild(input); field.appendChild(unit);
+        card.appendChild(num); card.appendChild(field); card.appendChild(tag);
+        spotsEl.appendChild(card);
+
+        input.addEventListener("input",function(){
+          values[i]=input.value;
+          update();
+        });
+        input.addEventListener("blur",function(){
+          var t=parseTime(values[i]);
+          if(t!=null && !isNaN(t)){ values[i]=fmt(t); input.value=values[i]; update(); }
+        });
+        input.addEventListener("keydown",function(e){
+          if(e.key==="Enter"){
+            e.preventDefault();
+            var inputs=spotsEl.querySelectorAll("input");
+            if(inputs[i+1]) inputs[i+1].focus(); else input.blur();
+          }
+        });
+      })(i);
+    }
+    update();
+  }
+
+  function update(){
+    var times=[], best=null, slow=null, bestIdx=-1;
+    var cards=spotsEl.children;
+    for(var i=0;i<amount;i++){
+      var t=parseTime(values[i]);
+      var card=cards[i];
+      if(card){
+        card.classList.toggle("filled", t!=null && !isNaN(t));
+        card.classList.toggle("invalid", t!=null && isNaN(t));
+        card.classList.remove("best");
+        var tag=card.querySelector(".tag");
+        if(tag) tag.textContent=(t!=null&&isNaN(t))?"Not a time — try 12.34 or 1:05.20":"";
+      }
+      if(t!=null && !isNaN(t)){
+        times.push(t);
+        if(best===null||t<best){best=t;bestIdx=i;}
+        if(slow===null||t>slow){slow=t;}
+      }
+    }
+    if(bestIdx>=0 && times.length>1 && cards[bestIdx]){
+      cards[bestIdx].classList.add("best");
+      var btag=cards[bestIdx].querySelector(".tag");
+      if(btag) btag.textContent="★ Best";
+    }
+    avgLabel.textContent="Average of "+amount;
+    spotsTitle.textContent="Your "+amount+" spots";
+    statFilled.textContent=times.length+" / "+amount;
+    statBest.textContent=best===null?"--":fmt(best);
+    statSlow.textContent=slow===null?"--":fmt(slow);
+    if(times.length===0){
+      avgEl.innerHTML='--<small> s</small>';
+      avgNote.textContent="Fill in a spot below to start.";
+    }else{
+      var sum=0; for(var j=0;j<times.length;j++) sum+=times[j];
+      var avg=sum/times.length;
+      avgEl.innerHTML=fmt(avg)+'<small> s</small>';
+      if(times.length===amount){
+        avgNote.textContent="All "+amount+" spots done — your average is "+fmt(avg)+"!";
+      }else{
+        avgNote.textContent="Average of the "+times.length+" time"+(times.length===1?"":"s")+" so far ("+avg.toFixed(2)+" seconds). "+(amount-times.length)+" spot"+(amount-times.length===1?"":"s")+" to go.";
+      }
+    }
+  }
+
+  /* ---------- switch amount ---------- */
+  AMOUNTS.forEach(function(n){
+    var b=document.createElement("button");
+    b.type="button"; b.className="amount"; b.dataset.n=n;
+    b.innerHTML="<b>"+n+"</b><span>spots</span>";
+    b.setAttribute("aria-pressed", n===amount?"true":"false");
+    b.addEventListener("click",function(){
+      amount=n;
+      amountsEl.querySelectorAll(".amount").forEach(function(x){
+        x.setAttribute("aria-pressed", Number(x.dataset.n)===amount?"true":"false");
+      });
+      closeSheet();
+      renderSpots(-1);
+      timerMsg.textContent="";
+    });
+    amountsEl.appendChild(b);
+  });
+  function openSheet(){ backdrop.classList.add("open"); }
+  function closeSheet(){ backdrop.classList.remove("open"); }
+  document.getElementById("switchBtn").addEventListener("click",openSheet);
+  document.getElementById("closeSheet").addEventListener("click",closeSheet);
+  backdrop.addEventListener("click",function(e){ if(e.target===backdrop) closeSheet(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeSheet(); });
+
+  /* Double-click / double-tap the front screen opens Switch amount */
+  document.getElementById("front").addEventListener("dblclick",function(e){
+    if(e.target.closest("input,button")) return;
+    openSheet();
+  });
+  var lastTap=0;
+  document.getElementById("hero").addEventListener("touchend",function(){
+    var now=Date.now();
+    if(now-lastTap<350){ openSheet(); lastTap=0; } else lastTap=now;
+  });
+
+  /* ---------- numbers: 3 / 4 / 5 ---------- */
+  document.getElementById("numbers").querySelectorAll(".numberBtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      numbersMode=Number(b.dataset.n);
+      document.getElementById("numbers").querySelectorAll(".numberBtn").forEach(function(x){
+        x.setAttribute("aria-pressed", x===b?"true":"false");
+      });
+      for(var i=0;i<20;i++){
+        var t=parseTime(values[i]);
+        if(t!=null && !isNaN(t)) values[i]=fmt(t);
+      }
+      if(!running) timerTime.textContent=fmt(lastElapsed);
+      renderSpots(-1);
+    });
+  });
+
+  /* ---------- clear ---------- */
+  var clearTimer=null;
+  clearBtn.addEventListener("click",function(){
+    if(!clearBtn.classList.contains("armed")){
+      clearBtn.classList.add("armed");
+      clearBtn.textContent="Tap again to clear";
+      clearTimer=setTimeout(function(){
+        clearBtn.classList.remove("armed"); clearBtn.textContent="Clear all";
+      },3000);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearBtn.classList.remove("armed"); clearBtn.textContent="Clear all";
+    for(var i=0;i<20;i++) values[i]="";
+    timerMsg.textContent="";
+    lastElapsed=0; timerTime.textContent=fmt(0);
+    renderSpots(-1);
+  });
+
+  /* ---------- timer ---------- */
+  var running=false, startAt=0, rafId=null;
+  function tick(){
+    var el=(performance.now()-startAt)/1000;
+    timerTime.textContent=fmt(el);
+    rafId=requestAnimationFrame(tick);
+  }
+  function toggleTimer(){
+    if(!running){
+      running=true; startAt=performance.now();
+      timerBtn.classList.add("running");
+      timerAction.textContent="Tap to stop";
+      timerBtn.setAttribute("aria-label","Stop timer");
+      timerMsg.textContent="";
+      tick();
+    }else{
+      running=false; cancelAnimationFrame(rafId);
+      var el=(performance.now()-startAt)/1000;
+      timerBtn.classList.remove("running");
+      timerAction.textContent="Tap to start";
+      timerBtn.setAttribute("aria-label","Start timer");
+      lastElapsed=el; timerTime.textContent=fmt(el);
+      var spot=-1;
+      for(var i=0;i<amount;i++){ if(parseTime(values[i])==null){ spot=i; break; } }
+      if(spot===-1){
+        timerMsg.style.color="var(--bad)";
+        timerMsg.textContent="All "+amount+" spots are full! Clear all, or switch to more spots.";
+      }else{
+        values[spot]=fmt(el);
+        timerMsg.style.color="var(--good)";
+        timerMsg.textContent=fmt(el)+"s saved into Spot "+(spot+1)+".";
+        renderSpots(spot);
+      }
+    }
+  }
+  timerBtn.addEventListener("click",toggleTimer);
+  document.addEventListener("keydown",function(e){
+    if(e.code==="Space" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !backdrop.classList.contains("open")){
+      e.preventDefault(); toggleTimer();
+    }
+  });
+
+  renderSpots(-1);
+})();
+</script>
+</body>
+</html>

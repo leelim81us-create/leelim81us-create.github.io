@@ -1,0 +1,3106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Airplane — 350 Airlines</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --sky1:#7ec8f7;--sky2:#dff3ff;--ink:#0b2a4a;--muted:#4a6b8a;
+    --card:#ffffff;--card2:#eef7ff;--line:#cfe6f7;--accent:#ff7a1a;--accent2:#ffb020;
+    --good:#0a9d58;--gold:#f5a623;--btn:#0b6fd6;--shadow:0 8px 24px rgba(11,80,150,.18);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--sky1:#0a2a52;--sky2:#071a33;--ink:#eaf5ff;--muted:#9fc3e8;--card:#102c4d;--card2:#0c2340;--line:#1e4470;--btn:#1a86e8;--shadow:0 8px 24px rgba(0,0,0,.45)}
+  }
+  body{margin:0;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,var(--sky1),var(--sky2) 420px,var(--sky2));min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,input{font:inherit}
+  button{cursor:pointer;border:0}
+  .cloud{position:fixed;border-radius:999px;background:#fff;opacity:.75;filter:blur(2px);pointer-events:none;z-index:0}
+  @media (prefers-color-scheme:dark){.cloud{opacity:.14}}
+  .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:16px 14px 48px}
+
+  /* ---------- register ---------- */
+  #register{min-height:92dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 6px}
+  .bigplane{font-size:88px;line-height:1;animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+  @media (prefers-reduced-motion:reduce){.bigplane{animation:none}}
+  h1{font-size:clamp(44px,11vw,76px);margin:6px 0 2px;letter-spacing:.5px;font-weight:900;
+     background:linear-gradient(90deg,#0b6fd6,#00a6c8 55%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{font-size:clamp(17px,4.5vw,22px);font-weight:700;margin:4px 0 6px}
+  .sub{color:var(--muted);font-weight:600;margin:0 0 24px;max-width:520px;line-height:1.45}
+  .regcard{background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    padding:22px;width:min(480px,100%)}
+  .regcard label{display:block;text-align:left;font-weight:800;margin-bottom:8px}
+  #nameInput{width:100%;min-height:60px;font-size:24px;font-weight:800;text-align:center;border-radius:16px;
+    border:3px solid var(--line);background:var(--card2);color:var(--ink);padding:10px;outline:none}
+  #nameInput:focus{border-color:var(--btn)}
+  #startBtn{width:100%;min-height:64px;margin-top:14px;border-radius:16px;font-size:22px;font-weight:900;color:#fff;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 8px 20px rgba(255,122,26,.4)}
+  #startBtn:active{transform:scale(.98)}
+  .shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .regnote{margin-top:14px;color:var(--muted);font-weight:600;font-size:14px;line-height:1.5}
+
+  /* ---------- game ---------- */
+  #game{display:none}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--card);border:2px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+  .who{flex:1;min-width:0}
+  .who .pname{font-size:22px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .money{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;color:var(--good);
+    font-size:clamp(15px,4.2vw,24px);word-break:break-all;line-height:1.25}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .stat{background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
+  #logoutBtn{flex:0 0 auto;width:52px;height:52px;border-radius:16px;background:#e63946;color:#fff;font-size:28px;font-weight:900;line-height:1}
+  #logoutBtn:active{transform:scale(.94)}
+
+  /* ---------- real scenes (checkpoint / cabin / cockpit) ---------- */
+  .scene{margin-top:14px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:2px solid var(--line);
+    background:var(--card);position:relative}
+  .scenehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:12px 16px;background:linear-gradient(90deg,#0b6fd6,#00a6c8);color:#fff}
+  .scenetitle{font-size:20px;font-weight:900}
+  .sceneinfo{font-weight:800;font-size:14.5px;background:rgba(255,255,255,.22);padding:5px 12px;border-radius:999px}
+  #sceneBody{position:relative}
+  .scene-hint{text-align:center;font-weight:800;padding:10px 14px 14px;margin:0;line-height:1.45}
+  .nextbox{margin:12px;background:var(--card2);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--ink)}
+  .nextbox .nt{font-weight:900;font-size:17px}
+  .bar{height:16px;border-radius:999px;background:rgba(11,80,150,.18);margin-top:8px;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0a9d58,#35d07f);width:0%;transition:width .3s}
+  .floatplus,.floatminus{position:absolute;font-weight:900;font-size:22px;pointer-events:none;animation:floatUp 1.1s ease-out forwards;z-index:40;text-shadow:0 1px 0 #fff;white-space:nowrap}
+  .floatplus{color:#0a7d46}
+  .floatminus{color:#d92b3a;font-size:26px}
+  @keyframes floatUp{to{transform:translateY(-70px);opacity:0}}
+  .fly-item{position:absolute;font-size:34px;z-index:40;pointer-events:none;transition:transform .5s ease;line-height:1}
+
+  /* security checkpoint */
+  .sec-scene{background:linear-gradient(180deg,#cfe9fb,#eef7ff 55%,#d9e6f2);padding:14px 12px 2px;color:#0b2a4a}
+  .sec-sign{text-align:center;font-weight:900;font-size:clamp(18px,5vw,24px);letter-spacing:1px;
+    background:#0b2a4a;color:#ffd23f;border-radius:14px;padding:10px;margin-bottom:12px}
+  .sec-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:720px){.sec-grid{grid-template-columns:1.15fr 1fr}}
+  .sec-panel{background:rgba(255,255,255,.85);border:2px solid #b9d9f2;border-radius:18px;padding:12px}
+  .sec-panel h3{margin:0 0 10px;font-size:16.5px;font-weight:900;line-height:1.35}
+  .sec-lane{display:flex;align-items:flex-end;gap:8px;min-height:158px}
+  .queue{display:flex;align-items:flex-end;flex:1;min-width:0}
+  .person-btn{background:none;padding:0;border-radius:12px;flex:0 0 auto;position:relative}
+  .person-btn+.person-btn{margin-left:-17px}
+  .person-btn svg{display:block;height:100px;width:auto}
+  .person-btn.front{outline:3px dashed #ff7a1a;outline-offset:2px;z-index:2;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{outline-color:#ffb020}}
+  .arch{flex:0 0 88px;height:148px;border:10px solid #5b7a99;border-bottom:0;border-radius:44px 44px 0 0;
+    position:relative;background:rgba(180,220,250,.35)}
+  .arch-top{position:absolute;top:-36px;left:50%;transform:translateX(-50%);background:#5b7a99;color:#fff;
+    font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;white-space:nowrap;letter-spacing:1px}
+  .arch-light{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;
+    background:#c9d6e2;border:3px solid #5b7a99;z-index:3}
+  .arch.ok .arch-light{background:#0a9d58}
+  .arch.beep .arch-light{background:#e63946}
+  .arch-beam{position:absolute;inset:16px 6px 0;opacity:0;z-index:2;
+    background:linear-gradient(180deg,rgba(0,200,255,0),rgba(0,200,255,.5),rgba(0,200,255,0))}
+  .arch.scanning .arch-beam{opacity:1;animation:beam .7s ease-in-out}
+  @keyframes beam{0%{transform:translateY(-32%)}100%{transform:translateY(32%)}}
+  .arch-person{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:1}
+  .arch-person svg{display:block;height:100px;width:auto}
+  .sec-count{font-weight:900;text-align:center;margin-top:10px}
+  .xray-screen{background:#06283d;border:4px solid #33506b;border-radius:14px;min-height:104px;
+    display:flex;align-items:center;justify-content:center;gap:14px;font-size:38px;color:#7fe6ff;
+    text-shadow:0 0 12px #00c8ff;padding:10px;text-align:center;flex-wrap:wrap}
+  .xray-screen .xs-label{font-size:15px;font-weight:900;color:#bfeaff;text-shadow:none;line-height:1.4}
+  .belt-wrap{margin-top:12px}
+  .xray-tunnel{background:#5b7a99;color:#fff;font-weight:900;text-align:center;border-radius:12px 12px 0 0;padding:6px;letter-spacing:1px}
+  .belt{display:flex;gap:12px;justify-content:center;align-items:flex-end;padding:12px 8px 10px;
+    background:repeating-linear-gradient(90deg,#33475e 0 26px,#41586f 26px 52px);border-radius:0 0 14px 14px;min-height:102px}
+  .bag-btn{background:none;padding:0;transition:transform .55s ease,opacity .55s}
+  .bag-btn svg{display:block;height:76px;width:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+  .bag-btn.scanning{transform:translateY(-44px) scale(.8);opacity:.2}
+  /* security: DRAWN pictures instead of words */
+  .belt{animation:beltMove 1.1s linear infinite}
+  @keyframes beltMove{to{background-position:52px 0}}
+  /* bags sit still on the moving belt so they are easy to tap */
+  .xray-screen{flex-direction:column;min-height:150px}
+  .xray-bag-svg{width:min(340px,100%);height:auto;display:block}
+  .body-scan{background:linear-gradient(180deg,#0a3a5c,#06283d);border:4px solid #33506b;border-radius:16px;
+    padding:8px 6px 2px;margin-bottom:8px}
+  .body-scan-svg{width:min(230px,78%);height:auto;display:block;margin:0 auto}
+  .drawn-items{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+  .forbidden-chart{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0 2px}
+  .forbid-tile{position:relative;width:36px;height:36px;background:#fff;border:2.5px solid #e63946;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .forbid-tile svg{width:30px;height:30px;display:block}
+  .forbid-tile::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:4.5px;margin-top:-2px;
+    background:#e63946;border-radius:99px;transform:rotate(-38deg)}
+  .sec-sign .forbidden-chart{margin:9px 0 2px}
+  .no-sign{font-size:24px;line-height:1}
+  .decision .look{font-size:21px;font-weight:900;line-height:1.35}
+  @media (prefers-reduced-motion:reduce){.belt{animation:none}}
+
+  /* flight attendant cabin — full of passengers */
+  .cab-scene{background:linear-gradient(180deg,#f4e9d8,#e8dcc4);padding:14px 8px 2px;color:#0b2a4a;overflow:hidden}
+  .cab-progress{font-weight:800;text-align:center;margin-bottom:10px;padding:0 6px}
+  .cab-ceiling{height:32px;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(180deg,#fff,#e6ddcb);
+    display:flex;justify-content:center;align-items:flex-end;gap:10px;padding-bottom:5px}
+  .cab-light{width:36px;height:8px;border-radius:99px;background:#ffe9a8;box-shadow:0 0 10px #ffd23f}
+  .cab-bins{display:flex;justify-content:space-between;margin:3px 2px 4px}
+  .cab-bin{width:38%;height:28px;background:linear-gradient(180deg,#fdfbf6,#d9cfb8);border:2px solid #c9bb9c;border-radius:10px}
+  .cab-rows{padding-top:16px}
+  .cab-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 52px repeat(3,minmax(0,1fr));gap:3px;
+    align-items:end;margin-bottom:18px;padding:4px 2px;border-radius:14px}
+  .cab-row.active{background:rgba(255,176,32,.28);outline:2px dashed #ff7a1a}
+  .cab-aisle{align-self:stretch;background:linear-gradient(180deg,#8a4b6e,#6e3a58);border-radius:8px;position:relative;min-height:92px}
+  .seat-unit{position:relative;text-align:center;min-width:0}
+  .seatback{background:linear-gradient(180deg,#2e6fb7,#1d4e86);border-radius:14px 14px 8px 8px;padding:5px 2px 4px;border:2px solid #173d68}
+  .headrest{width:58%;height:12px;margin:0 auto;background:#7fb3e0;border-radius:8px}
+  .pax-head{display:flex;justify-content:center;margin-top:-7px}
+  .pax-head svg{height:42px;width:auto;max-width:100%}
+  .tray{height:25px;margin:2px 4px 0;background:#f7f2e4;border:2px solid #cbbfa3;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+  .bubble{position:absolute;top:-17px;right:0;background:#fff;border:2px solid #d9c9a8;border-radius:999px;
+    min-width:35px;height:35px;padding:0 3px;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:3;
+    box-shadow:0 3px 8px rgba(0,0,0,.18);line-height:1}
+  .seat-unit button.serve{position:absolute;inset:0;background:none;z-index:4;border-radius:14px;padding:0}
+  .seat-unit.waiting{opacity:.72}
+  .trolley{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:50px;z-index:5;text-align:center}
+  .trolley-top{font-size:15px;background:#fff;border:2px solid #5b7a99;border-radius:8px 8px 0 0;padding:1px;line-height:1.25}
+  .trolley-body{background:linear-gradient(180deg,#d7e1ec,#93a5ba);border:2px solid #5b7a99;border-top:0;
+    font-size:14.5px;line-height:1.3;padding:2px 0}
+  .trolley-wheels{font-size:10px;color:#333;letter-spacing:9px;line-height:1.2}
+
+  /* pilot cockpit */
+  .cockpit{background:linear-gradient(180deg,#2a2f36,#171b20);padding:12px 12px 2px;color:#eaf5ff}
+  .windshield{position:relative;height:232px;border-radius:28px 28px 12px 12px;overflow:hidden;border:6px solid #0d1013;
+    background:linear-gradient(180deg,#7ec8f7,#dff3ff 72%)}
+  .windshield.shake-hard{animation:shk .12s infinite}
+  @keyframes shk{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+  .windshield.bounce{animation:bounce .6s ease}
+  @keyframes bounce{30%{transform:translateY(7px)}60%{transform:translateY(-4px)}}
+  .sky-world{position:absolute;inset:0;transition:transform .6s ease}
+  .ground{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(180deg,#7ec850,#4d9b2f);
+    transition:transform 1.4s ease}
+  .runway-view{position:absolute;left:50%;bottom:0;width:48%;height:64%;transform:translateX(-50%);
+    background:linear-gradient(180deg,#4a5560,#333c45);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
+    transition:transform 1.4s ease}
+  .runway-view::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,#fff 0 22px,transparent 22px 44px)}
+  .runway-view.rolling::after{animation:roll var(--roll,.5s) linear infinite}
+  @keyframes roll{to{background-position:0 44px}}
+  .cloudpuff{position:absolute;background:#fff;border-radius:999px;opacity:.95;box-shadow:18px 6px 0 -4px #fff,-18px 7px 0 -6px #fff}
+  .ring{position:absolute;width:76px;height:76px;border-radius:50%;border:10px solid #ffb020;padding:0;
+    box-shadow:0 0 18px #ffb020,inset 0 0 14px rgba(255,176,32,.7);background:rgba(255,255,255,.14);z-index:4;
+    color:#0a9d58;font-weight:900;font-size:30px;line-height:1}
+  .ring.done{border-color:#0a9d58;box-shadow:0 0 18px #0a9d58}
+  .pillar{position:absolute;top:0;bottom:0;left:50%;width:16px;transform:translateX(-50%);background:#0d1013;z-index:3}
+  .pilot-msg{text-align:center;font-size:19px;font-weight:900;margin:12px 4px 0;color:#ffd23f;min-height:26px;line-height:1.35}
+  .panel{margin-top:10px;background:linear-gradient(180deg,#39424d,#232a32);border:3px solid #0d1013;border-radius:18px;padding:12px}
+  .panel-lights{display:flex;gap:7px;justify-content:center;margin-bottom:11px;flex-wrap:wrap}
+  .panel-lights i{width:13px;height:13px;border-radius:50%;display:block;border:2px solid #0d1013}
+  .gauges{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .gauge{flex:1;text-align:center;min-width:0}
+  .gauge-face{width:min(104px,25vw);height:min(104px,25vw);border-radius:50%;position:relative;margin:0 auto;
+    background:radial-gradient(circle at 50% 42%,#fdfdfd,#cfd8e3);border:6px solid #0d1013}
+  .gauge-face::before{content:"";position:absolute;inset:3px;border-radius:50%;
+    background:repeating-conic-gradient(from -122deg,#33506b 0deg 2.5deg,transparent 2.5deg 24deg);
+    -webkit-mask:radial-gradient(circle,transparent 63%,#000 64%);mask:radial-gradient(circle,transparent 63%,#000 64%)}
+  .needle{position:absolute;left:calc(50% - 2px);bottom:50%;width:4px;height:42%;background:#e63946;border-radius:3px;
+    transform-origin:50% 100%;transform:rotate(-120deg);transition:transform .5s ease;z-index:2}
+  .gauge-hub{position:absolute;left:50%;top:50%;width:15px;height:15px;border-radius:50%;background:#0d1013;
+    transform:translate(-50%,-50%);z-index:3}
+  .gauge-label{font-weight:900;font-size:12.5px;margin-top:6px;letter-spacing:.5px}
+  .gauge-val{font-family:ui-monospace,Menlo,monospace;font-weight:800;color:#7fe6ff;font-size:15px}
+  .attitude{width:min(118px,29vw);height:min(104px,25vw);border-radius:14px;border:6px solid #0d1013;overflow:hidden;
+    position:relative;background:linear-gradient(180deg,#3d9be9 50%,#8a5a2b 50%);margin:0 auto}
+  .attitude .horizon{position:absolute;left:-20%;right:-20%;top:50%;height:4px;background:#fff;transition:transform 1s ease}
+  .attitude .plane-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffd23f;font-weight:900;font-size:22px}
+  .screens{display:flex;gap:8px;margin-top:11px}
+  .screen{flex:1;background:#06283d;border:3px solid #0d1013;border-radius:12px;color:#7fe6ff;min-width:0;
+    font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:13px;padding:8px 10px;line-height:1.55}
+  .controls{display:flex;justify-content:space-between;align-items:stretch;gap:10px;margin-top:12px}
+  .ctl-btn{flex:1;background:#171b20;border:3px solid #39424d;border-radius:16px;color:#eaf5ff;padding:10px 8px;font-weight:900}
+  .ctl-btn:active{transform:scale(.97)}
+  .ctl-label{margin-top:5px;line-height:1.3;font-size:15px}
+  .yoke-svg{width:min(116px,30vw);height:auto;display:block;margin:0 auto;transition:transform .4s ease}
+  .ctl-btn.pulled .yoke-svg{transform:translateY(9px) rotate(-6deg)}
+  .thr-svg{width:min(86px,24vw);height:auto;display:block;margin:0 auto}
+  #thrLevers{transition:transform .4s ease}
+  .pulse-glow{animation:glow 1s infinite}
+  @keyframes glow{50%{box-shadow:0 0 0 4px #ffb020,0 0 20px #ffb020}}
+
+  /* passenger: choose airline + seat, pay for the ticket */
+  .pax-scene{background:linear-gradient(180deg,#fdf6e9,#f3e7cf);padding:14px 12px 4px;color:#0b2a4a}
+  .pax-locked{text-align:center;padding:16px 8px 20px}
+  .pax-locked .lockbig{font-size:62px;line-height:1.15}
+  .pax-label{font-weight:900;margin:4px 2px 8px;display:block;line-height:1.4}
+  .seatmap{margin:6px auto 4px;max-width:440px;background:linear-gradient(180deg,#fffdf7,#f7efdb);
+    border:3px solid #c9bb9c;border-radius:110px 110px 34px 34px;padding:24px 14px 16px}
+  .nose-label{text-align:center;font-weight:900;color:#8a7a55;margin-bottom:2px}
+  .class-label{display:flex;justify-content:space-between;gap:8px;font-weight:900;margin:15px 2px 8px;font-size:15px}
+  .seat-row{display:grid;gap:5px;margin-bottom:5px;align-items:center}
+  .seat-row.r22{grid-template-columns:repeat(2,minmax(0,1fr)) 30px repeat(2,minmax(0,1fr))}
+  .seat-row.r33{grid-template-columns:repeat(3,minmax(0,1fr)) 30px repeat(3,minmax(0,1fr))}
+  .rownum{text-align:center;font-weight:800;color:#8a7a55;font-size:12.5px}
+  .seat{min-height:47px;border-radius:12px 12px 6px 6px;font-weight:900;font-size:15px;color:#fff;padding:0;
+    border-bottom:5px solid rgba(0,0,0,.25)}
+  .seat.first{background:#7b5cd6}.seat.business{background:#0b6fd6}.seat.economy{background:#0a9d58}
+  .seat.taken{background:#b9c4cf;border-bottom-color:#8fa3b5;cursor:not-allowed;font-size:19px}
+  .seat.sel{background:#ff7a1a;outline:3px solid #ffb020;transform:scale(1.07)}
+  .legend{display:flex;gap:8px 14px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:13.5px;margin:11px 0 2px}
+  .ticket{margin:13px auto 6px;max-width:560px;background:#fff;border:3px dashed #d9c9a8;border-radius:18px;padding:14px}
+  .ticket h3{margin:0 0 6px;font-size:19px}
+  .ticket .tline{font-weight:700;line-height:1.55}
+  .ticket .tprice{font-size:22px;font-weight:900;color:#c0392b}
+  #flyTicketBtn{width:100%;min-height:66px;border-radius:16px;font-size:20px;font-weight:900;color:#fff;margin-top:11px;
+    background:linear-gradient(90deg,#e63946,#ff7a1a);padding:10px;overflow-wrap:break-word}
+  #flyTicketBtn:disabled{background:#9db8cc;cursor:not-allowed}
+  .window-frame{margin:8px auto 2px;max-width:520px;height:300px;border-radius:140px;border:14px solid #e8e2d4;
+    outline:3px solid #c9bb9c;overflow:hidden;position:relative;background:linear-gradient(180deg,#7ec8f7,#dff3ff 75%)}
+  .fv-ground{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,#7ec850,#4d9b2f);
+    transition:transform 1.5s ease}
+  .fv-runway{position:absolute;left:6%;right:6%;bottom:24%;height:46px;background:#3c4652;transform:skewX(-18deg);border-radius:6px}
+  .fv-runway::after{content:"";position:absolute;left:4%;right:4%;top:50%;height:6px;transform:translateY(-50%);
+    background:repeating-linear-gradient(90deg,#fff 0 30px,transparent 30px 54px)}
+  .fv-clouds{position:absolute;inset:0;opacity:0;transition:opacity 1s ease}
+  .fv-wing{position:absolute;right:-8px;bottom:36px;width:48%;height:36px;z-index:2;
+    background:linear-gradient(180deg,#dfe7ef,#9fb4c8);clip-path:polygon(0 72%,100% 0,100% 36%,16% 100%)}
+  .fv-caption{text-align:center;font-size:20px;font-weight:900;padding:13px 10px 2px;line-height:1.4}
+  .fv-paid{text-align:center;font-size:21px;font-weight:900;color:#c0392b;padding:2px 10px 14px}
+
+  .country{color:var(--muted);font-weight:800;font-size:14px}
+  .defunct{color:#c0392b;font-weight:900;font-size:14px;margin-top:2px}
+  @media (prefers-color-scheme:dark){.defunct{color:#ff9d9d}}
+  .top-airline{margin-top:9px;background:linear-gradient(90deg,#0b6fd6,#00a6c8);color:#fff;
+    border-radius:14px;padding:10px 13px;font-weight:900;font-size:clamp(15px,4vw,19px);line-height:1.4}
+  .top-airline small{display:block;font-weight:800;font-size:13.5px;opacity:.92}
+  .flight-airline-bar{padding:10px 16px;background:var(--card2);border-bottom:2px solid var(--line);
+    font-weight:900;font-size:16.5px;line-height:1.4}
+  .card{cursor:pointer}
+  .card.selected{border-color:#ffb020;box-shadow:0 0 0 3px #ffb020,0 8px 22px rgba(255,176,32,.35)}
+  .topbadge{display:inline-block;background:#ffb020;color:#0b2a4a;border-radius:999px;
+    padding:3px 11px;font-weight:900;font-size:13px;margin-top:4px}
+  .selectbtn{min-height:52px;padding:0 18px;border-radius:14px;font-size:15.5px;font-weight:900;
+    color:#0b2a4a;background:#ffd23f;border:2px solid #ffb020}
+  .selectbtn:active{transform:scale(.97)}
+  .selectbtn.is-top{background:#ffb020;cursor:default}
+  .auto-airline{background:#fff;border:3px solid #ffb020;border-radius:16px;padding:13px 15px;
+    font-weight:900;font-size:18px;line-height:1.45}
+  .auto-airline small{display:block;font-weight:800;font-size:14px;color:#4a6b8a;margin-top:3px}
+  .modes{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow);padding:16px 14px}
+  .modes h2{margin:0;font-size:24px;font-weight:900}
+  .modesub{margin:6px 0 14px;color:var(--muted);font-weight:700;line-height:1.45}
+  .modegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:720px){.modegrid{grid-template-columns:repeat(4,1fr)}}
+  .modecard{background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:14px;
+    display:flex;flex-direction:column;gap:6px}
+  .modecard.current{border-color:var(--good);background:#e2f7ea}
+  @media (prefers-color-scheme:dark){.modecard.current{background:#0c3a26}}
+  .modeicon{font-size:40px;line-height:1.1}
+  .modename{font-size:18px;font-weight:900;line-height:1.2}
+  .modedesc{color:var(--muted);font-weight:700;font-size:14px;line-height:1.4;flex:1}
+  .modepay{font-weight:900;font-size:14px}
+  .modebtn{min-height:56px;width:100%;border-radius:14px;font-size:15.5px;font-weight:900;color:#fff;
+    background:var(--btn);padding:8px 10px;overflow-wrap:break-word}
+  .modebtn:active{transform:scale(.97)}
+  .modebtn.current{background:var(--good);cursor:default}
+  .modebtn.locked{background:#8a6d1a}
+  .tabs{display:flex;gap:10px;margin:16px 0 12px}
+  .tab{flex:1;min-height:56px;border-radius:16px;font-size:18px;font-weight:900;background:var(--card);color:var(--muted);
+    border:2px solid var(--line)}
+  .tab.on{background:var(--btn);color:#fff;border-color:var(--btn)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  #search{flex:1 1 200px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);
+    color:var(--ink);padding:10px 14px;font-size:17px;font-weight:700;outline:none}
+  #search:focus{border-color:var(--btn)}
+  .chip{min-height:52px;padding:0 18px;border-radius:999px;background:var(--card);border:2px solid var(--line);
+    color:var(--muted);font-weight:900;font-size:15px}
+  .chip.on{background:var(--ink);color:var(--sky2);border-color:var(--ink)}
+  .countline{font-weight:800;color:var(--muted);margin:2px 2px 12px}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 4px 14px rgba(11,80,150,.10)}
+  .card.owned{border-color:var(--good)}
+  .card.next{border-color:var(--accent);box-shadow:0 6px 20px rgba(255,122,26,.28)}
+  .card.locked{opacity:.72}
+  .chead{display:flex;gap:10px;align-items:flex-start}
+  .rank{flex:0 0 auto;min-width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:17px;background:var(--card2);border:1.5px solid var(--line);padding:0 6px}
+  .card.owned .rank{background:var(--good);color:#fff;border-color:var(--good)}
+  .card.next .rank{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .cname{font-size:19px;font-weight:900;line-height:1.2}
+  .stars{color:var(--gold);font-size:15px;letter-spacing:2px}
+  .tier{color:var(--muted);font-weight:700;font-size:13px}
+  .models{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .model{font-size:12.5px;font-weight:800;background:var(--card2);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px}
+  .model.have{background:#e2f7ea;border-color:var(--good);color:#076b3c}
+  @media (prefers-color-scheme:dark){.model.have{background:#0c3a26;color:#7fe6ae}}
+  .cfoot{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .price{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:16px;word-break:break-all}
+  .earn{color:var(--muted);font-weight:700;font-size:13.5px}
+  .buy{min-height:52px;padding:0 22px;border-radius:14px;font-size:17px;font-weight:900;color:#fff;background:var(--good)}
+  .buy:disabled{background:#9db8cc;cursor:not-allowed}
+  .ownedtag{min-height:52px;display:inline-flex;align-items:center;padding:0 18px;border-radius:14px;font-weight:900;
+    background:#e2f7ea;color:#076b3c;border:2px solid var(--good)}
+  @media (prefers-color-scheme:dark){.ownedtag{background:#0c3a26;color:#7fe6ae}}
+  .locktag{min-height:52px;display:inline-flex;align-items:center;padding:0 16px;border-radius:14px;font-weight:800;
+    background:var(--card2);color:var(--muted);border:2px dashed var(--line);font-size:14px;text-align:center}
+  .empty{text-align:center;font-weight:800;color:var(--muted);padding:36px 10px;font-size:18px}
+  #toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(220%);background:var(--ink);color:var(--sky2);font-weight:900;font-size:17px;
+    padding:14px 22px;border-radius:999px;box-shadow:var(--shadow);z-index:50;transition:transform .3s;max-width:92vw;text-align:center;
+    pointer-events:none}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  /* ---- harder game + yoke cockpit + routes ---- */
+  .fleetline{font-weight:900;margin:8px 0 6px}
+  .fleetbtn{min-height:46px;padding:0 16px;border-radius:12px;background:var(--btn);color:#fff;font-weight:900}
+  .fleetlist{display:none;margin-top:10px}
+  .fleetlist.open{display:block}
+  .fleetlist .model{display:inline-block;margin:0 5px 6px 0}
+  .decision{margin-top:12px;background:#fff8e6;border:3px solid #ffb020;border-radius:16px;padding:12px;text-align:center}
+  .decision .items{font-size:19px;font-weight:900;line-height:1.6}
+  .decision .q{font-weight:900;margin:6px 0 10px}
+  .decide-row{display:flex;gap:10px}
+  .decide-row button{flex:1;min-height:60px;border-radius:14px;font-size:18px;font-weight:900;color:#fff;padding:8px}
+  .btn-pass{background:#0a9d58}.btn-stop{background:#e63946}
+  .patience-wrap{margin-top:10px;font-weight:900;text-align:center}
+  .patience-bar{height:14px;border-radius:99px;background:rgba(11,80,150,.18);overflow:hidden;margin-top:5px}
+  .patience-bar>i{display:block;height:100%;background:linear-gradient(90deg,#e63946,#ffb020,#0a9d58);transition:width .5s linear}
+  .streakline{text-align:center;font-weight:900;font-size:17px;margin-top:10px}
+  .food-menu{margin:4px 8px 8px;background:rgba(255,255,255,.9);border:2px solid #c9bb9c;border-radius:18px;padding:12px;color:#0b2a4a}
+  .food-menu h3{margin:0 0 4px;font-size:18px}
+  .food-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media(min-width:720px){.food-grid{grid-template-columns:repeat(6,1fr)}}
+  .food-btn{min-height:58px;border-radius:14px;background:#fff;border:2.5px solid #d9c9a8;font-size:27px;padding:4px}
+  .food-btn:active{transform:scale(.94)}
+  .seat-unit.selected .seatback{outline:4px solid #ff7a1a;outline-offset:2px}
+  .pax-patience{height:7px;border-radius:99px;background:rgba(0,0,0,.18);overflow:hidden;margin:3px 4px 0}
+  .pax-patience>i{display:block;height:100%;background:#0a9d58;transition:width .5s linear}
+  .shake-hard2{animation:shake .35s}
+  .route-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:12px}
+  @media(min-width:720px){.route-grid{grid-template-columns:1fr 1fr}}
+  .route-card{text-align:left;background:#232a32;border:3px solid #39424d;border-radius:18px;color:#eaf5ff;padding:14px;font-weight:800;line-height:1.5}
+  .route-card:active{transform:scale(.98)}
+  .route-card .rt{font-size:19px;font-weight:900;color:#ffd23f}
+  .route-card .rpay{color:#7fe6ae}
+  .flight-timer{margin:10px 12px 0;background:#0d1013;border:2px solid #39424d;border-radius:16px;padding:10px 12px;text-align:center;font-weight:900;line-height:1.5}
+  .flight-timer .big{font-size:clamp(21px,6vw,30px);color:#ffd23f;font-family:ui-monospace,Menlo,monospace}
+  .timer-bar{height:14px;border-radius:99px;background:#39424d;overflow:hidden;margin-top:7px}
+  .timer-bar>i{display:block;height:100%;background:linear-gradient(90deg,#00c8ff,#0a9d58);width:0%}
+  .wind-line{text-align:center;font-weight:900;color:#7fe6ff;margin-top:8px;min-height:22px;padding:0 8px}
+  .atc-line{margin:8px 12px 0;background:#06283d;border:2px solid #0d1013;border-radius:12px;color:#7fe6ff;
+    font-family:ui-monospace,Menlo,monospace;font-weight:700;padding:9px 12px;line-height:1.5;min-height:44px}
+  .yoke-area{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:12px}
+  .yoke-dir{min-height:64px;border-radius:16px;background:#171b20;border:3px solid #39424d;color:#eaf5ff;font-weight:900;font-size:15px;padding:8px 4px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .yoke-dir:active,.yoke-dir.held{background:#ff7a1a;border-color:#ffb020}
+  .yoke-dir.wide{grid-column:1/-1;min-height:56px}
+  #yokeWheel{width:min(210px,52vw);height:min(210px,52vw);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative}
+  #yokeWheel:active{cursor:grabbing}
+  .yoke-caption{text-align:center;font-weight:900;color:#ffd23f;margin-top:4px;line-height:1.4;padding:0 6px}
+  .thr-row{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+  .thr-box{flex:1;background:#171b20;border:3px solid #39424d;border-radius:16px;padding:10px;text-align:center}
+  .thr-track{height:16px;border-radius:99px;background:#39424d;overflow:hidden;margin:8px 0}
+  .thr-track>i{display:block;height:100%;background:linear-gradient(90deg,#0a9d58,#ffb020,#e63946);width:0%}
+  .thr-btn{flex:0 0 74px;border-radius:16px;background:#0b6fd6;color:#fff;font-size:30px;font-weight:900;min-height:74px}
+  .thr-btn:active{transform:scale(.95)}
+  .cockpit-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  @media(min-width:720px){.cockpit-btns{grid-template-columns:repeat(4,1fr)}}
+  .cockpit-btn{min-height:66px;border-radius:14px;background:#171b20;border:3px solid #39424d;color:#c9d6e2;font-weight:900;font-size:13.5px;line-height:1.35;padding:7px 4px}
+  .cockpit-btn .st{display:block;font-size:12px;margin-top:2px;color:#8fa3b5}
+  .cockpit-btn.on{background:#0c3a26;border-color:#0a9d58;color:#fff}
+  .cockpit-btn.on .st{color:#7fe6ae}
+  .cockpit-btn.warn-on{background:#4a2b0c;border-color:#ffb020;color:#fff}
+  .cockpit-btn:active{transform:scale(.96)}
+  .plane-marker{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;font-size:34px;line-height:44px;text-align:center;z-index:5;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .ring{width:56px;height:56px;border-width:8px}
+  .ring-target{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:4}
+  .sign-overlay{position:absolute;top:10px;right:10px;z-index:6;background:#2a2f36;color:#5b7a99;border:2px solid #0d1013;
+    border-radius:10px;font-weight:900;font-size:12px;padding:5px 9px}
+  .sign-overlay.on{background:#ffd23f;color:#0b2a4a;box-shadow:0 0 14px #ffd23f}
+  .lights-overlay{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;
+    background:radial-gradient(circle at 18% 88%,rgba(255,240,180,.75),transparent 34%),radial-gradient(circle at 82% 88%,rgba(255,240,180,.75),transparent 34%)}
+  .lights-overlay.on{opacity:1}
+  .result-box{margin:12px;background:#0c3a26;border:3px solid #0a9d58;border-radius:18px;padding:16px;text-align:center;font-weight:800;line-height:1.6}
+  .result-box.bad{background:#4a1420;border-color:#e63946}
+  .result-box .bigpay{font-size:26px;font-weight:900;color:#ffd23f}
+  .big-action{width:calc(100% - 24px);margin:0 12px 12px;min-height:62px;border-radius:16px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-size:19px;font-weight:900;padding:10px}
+  #paxRoute{width:100%;min-height:58px;font-size:17px;font-weight:800;border-radius:14px;border:3px solid #d9c9a8;background:#fff;color:#0b2a4a;padding:10px}
+  .pax-timer{text-align:center;font-weight:900;font-size:20px;padding:8px 10px 2px;line-height:1.5}
+  .pax-timer .big{font-family:ui-monospace,Menlo,monospace;font-size:30px;color:#0b6fd6}
+
+  /* ---- plane + sky view, throttle beside yoke, lights / questions / crash ---- */
+  .windshield{height:clamp(270px,70vw,360px);background:linear-gradient(180deg,#2f9df0 0%,#7ec8f7 45%,#dff3ff 78%)}
+  .sun{position:absolute;top:16px;left:24px;width:56px;height:56px;border-radius:50%;z-index:1;
+    background:radial-gradient(circle,#fff8c9 0 34%,#ffd23f 55%,rgba(255,210,63,0) 72%)}
+  #cloudLayer{position:absolute;inset:0;overflow:hidden;z-index:2}
+  .cloudpuff{left:0;will-change:transform}
+  .speed-streaks{position:absolute;inset:-20% -10%;z-index:2;pointer-events:none;opacity:0;
+    background:repeating-linear-gradient(100deg,transparent 0 46px,rgba(255,255,255,.55) 47px 49px,transparent 50px 96px);
+    animation:streaks .35s linear infinite}
+  @keyframes streaks{to{transform:translateX(-96px)}}
+  .plane-nose{position:absolute;left:50%;bottom:-8px;width:min(640px,122%);z-index:5;pointer-events:none;
+    transform:translateX(-50%);filter:drop-shadow(0 -3px 8px rgba(11,42,74,.35));transition:transform .35s ease}
+  .plane-nose .beam{opacity:0;transition:opacity .3s}
+  .windshield.lights-on .plane-nose .beam{opacity:.85}
+  .windshield.lights-on .plane-nose .lamp{fill:#fff6a5}
+  .cockpit.lights-on .panel{background:linear-gradient(180deg,#4a5866,#2e3944)}
+  .windshield.danger{border-color:#e63946;box-shadow:0 0 0 4px rgba(230,57,70,.65),0 0 26px rgba(230,57,70,.8)}
+  .crash-overlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;
+    background:radial-gradient(circle at 50% 80%,rgba(255,90,0,.78),rgba(60,60,60,.55) 55%,rgba(20,20,20,.74));text-align:center;padding:10px}
+  .crash-overlay.on{display:flex}
+  .crash-overlay .fire{font-size:72px;line-height:1.15;animation:fireShake .18s infinite}
+  .crash-overlay .smoke{font-size:42px;line-height:1;opacity:.92;animation:smokeUp 1.6s ease-in-out infinite alternate}
+  .crash-overlay .crashed-word{font-size:clamp(34px,9vw,54px);font-weight:900;color:#fff;
+    text-shadow:0 3px 0 #c0392b,0 6px 18px rgba(0,0,0,.6)}
+  @keyframes fireShake{25%{transform:translate(2px,-2px) scale(1.04)}75%{transform:translate(-2px,1px)}}
+  @keyframes smokeUp{to{transform:translateY(-14px) scale(1.15);opacity:.55}}
+  .crash-warn{display:none;margin:10px 0 0;background:#e63946;color:#fff;border-radius:14px;padding:12px;text-align:center;
+    font-size:clamp(19px,5.4vw,26px);font-weight:900;animation:warnBlink .5s steps(2) infinite}
+  .crash-warn.on{display:block}
+  @keyframes warnBlink{50%{background:#8f1d2c}}
+  .event-banner{display:none;margin:10px 0 0;border-radius:16px;padding:13px;text-align:center;font-weight:900;line-height:1.45}
+  .event-banner.on{display:block}
+  .lights-banner{background:#ffd23f;color:#0b2a4a;border:3px solid #ffb020;font-size:clamp(18px,5vw,24px)}
+  .alt-banner{background:#0b6fd6;color:#fff;border:3px solid #00c8ff;font-size:clamp(18px,5vw,24px)}
+  .alt-feet{margin:10px 0 0;background:#0d1013;border:3px solid #39424d;border-radius:16px;padding:10px;
+    text-align:center;font-weight:900;color:#ffd23f;font-size:clamp(24px,7vw,36px);line-height:1.25}
+  .alt-feet small{display:block;font-size:15px;color:#7fe6ff}
+  .question-banner{background:#eaf5ff;color:#0b2a4a;border:3px solid #00a6c8;text-align:left}
+  .question-banner .qtitle{font-size:clamp(18px,5vw,23px);text-align:center;line-height:1.4}
+  .question-banner .qchoices{display:grid;gap:8px;margin-top:10px}
+  .question-banner .qchoice{min-height:56px;border-radius:14px;background:#fff;border:3px solid #0b6fd6;
+    color:#0b2a4a;font-size:17px;font-weight:900;padding:9px}
+  .question-banner .qchoice:active{transform:scale(.97)}
+  /* yoke with the THROTTLE lever right beside it */
+  .yoke-area{grid-template-columns:64px minmax(0,1fr) 90px}
+  .yoke-side{display:grid;gap:8px}
+  .yoke-side .yoke-dir{min-height:92px;padding:6px 2px;font-size:14px}
+  #yokeWheel{width:min(205px,46vw);height:min(205px,46vw)}
+  .throttle-col{background:#171b20;border:3px solid #ffb020;border-radius:18px;padding:9px 6px 10px;text-align:center}
+  .throttle-title{font-weight:900;color:#ffd23f;font-size:15px;line-height:1.25}
+  .throttle-fast,.throttle-slow{font-weight:900;font-size:12.5px;line-height:1.35}
+  .throttle-fast{color:#7fe6ae}.throttle-slow{color:#ff9d9d}
+  #throttleLever{position:relative;height:198px;margin:6px auto 5px;width:58px;border-radius:16px;touch-action:none;
+    background:linear-gradient(180deg,#4a1420,#39424d 45%,#0c3a26);border:3px solid #0d1013;
+    user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
+  #throttleLever:focus{box-shadow:0 0 0 3px #00c8ff}
+  #throttleLever:active{cursor:grabbing}
+  .thr-slot{position:absolute;left:50%;top:12px;bottom:12px;width:12px;transform:translateX(-50%);
+    border-radius:99px;background:#0d1013}
+  #thrFillV{position:absolute;left:50%;bottom:12px;width:12px;height:0;transform:translateX(-50%);
+    border-radius:99px;background:linear-gradient(0deg,#0a9d58,#ffb020,#e63946)}
+  #thrHandle{position:absolute;left:50%;bottom:12px;width:54px;height:40px;transform:translate(-50%,50%);
+    border-radius:12px;background:linear-gradient(180deg,#ffffff,#c9d6e2);border:3px solid #0d1013;
+    box-shadow:0 4px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1}
+  #thrVal{font-weight:900;color:#7fe6ff;font-size:15px;line-height:1.35;min-height:42px}
+  .thr-mini{display:flex;gap:6px;margin-top:6px}
+  .thr-mini button{flex:1;min-height:48px;border-radius:12px;background:#0b6fd6;color:#fff;font-size:22px;font-weight:900}
+  .thr-mini button:active{transform:scale(.95)}
+  @media(min-width:720px){.yoke-area{grid-template-columns:124px minmax(0,1fr) 132px}
+    .throttle-col{padding:12px 10px}#throttleLever{height:224px;width:70px}#thrHandle{width:64px}}
+  /* passenger window: sky, clouds, the plane's wing, ground far below */
+  .window-frame{background:linear-gradient(180deg,#2f9df0,#7ec8f7 48%,#dff3ff 80%)}
+  .fv-clouds{overflow:hidden;z-index:2}
+  .fv-ground{background:repeating-linear-gradient(90deg,#69b84a 0 54px,#4d9b2f 54px 108px,#8fce62 108px 150px,#57a83e 150px 196px)}
+  .fv-wing{right:-14px;bottom:28px;width:68%;height:80px;z-index:3;
+    background:linear-gradient(180deg,#f4f8fc,#aebfd2 70%,#7f97ad);
+    clip-path:polygon(0 78%,88% 0,100% 8%,100% 34%,22% 100%)}
+  .fv-engine{position:absolute;right:33%;bottom:20px;width:58px;height:58px;border-radius:50%;z-index:4;
+    background:radial-gradient(circle,#20262e 0 34%,#dfe7ef 36% 62%,#7f97ad 64%);border:3px solid #5b7a99}
+  .fv-winglet{position:absolute;right:2%;bottom:94px;width:20px;height:54px;background:#e63946;z-index:4;
+    clip-path:polygon(30% 100%,100% 0,100% 100%);transform:rotate(8deg)}
+  @media (prefers-reduced-motion:reduce){.speed-streaks,.crash-overlay .fire,.crash-warn{animation:none}}
+
+  /* ---- INSIDE THE COCKPIT: overhead switches, big windows with pillars,
+     the plane's nose + wings + engines through the glass, dashboard
+     glareshield in front, then gauges/screens/yoke/throttle ---- */
+  .cockpit-overhead{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:linear-gradient(180deg,#39424d,#232a32);border:3px solid #0d1013;border-bottom:0;
+    border-radius:20px 20px 0 0;padding:8px 12px;font-weight:900;color:#ffd23f;font-size:15px}
+  .cockpit-overhead .switches{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .cockpit-overhead .switches i{width:22px;height:13px;border-radius:4px;display:block;border:2px solid #0d1013}
+  .windshield{border:10px solid #0d1013;border-radius:8px 8px 20px 20px;
+    box-shadow:inset 0 0 0 4px #39424d, inset 0 -30px 44px rgba(11,42,74,.28)}
+  .pillar{width:14px;background:linear-gradient(90deg,#39424d,#0d1013,#39424d);z-index:6}
+  .pillar-side{position:absolute;top:-24px;bottom:-24px;width:42px;z-index:6;pointer-events:none;
+    background:linear-gradient(90deg,#0d1013,#39424d 55%,#0d1013)}
+  .pillar-left{left:-20px;transform:rotate(7deg)}
+  .pillar-right{right:-20px;transform:rotate(-7deg)}
+  .cockpit-label{position:absolute;top:9px;left:22px;z-index:7;background:#0d1013;color:#ffd23f;
+    border:2px solid #ffb020;border-radius:999px;font-weight:900;font-size:12.5px;padding:5px 10px;
+    box-shadow:0 4px 12px rgba(0,0,0,.4);white-space:nowrap}
+  .plane-chip{position:absolute;left:50%;transform:translateX(-50%);bottom:5px;z-index:7;
+    background:rgba(13,16,19,.82);color:#fff;border-radius:999px;font-weight:900;font-size:13.5px;
+    padding:5px 13px;white-space:nowrap;pointer-events:none}
+  .plane-nose{bottom:30px;width:min(680px,128%)}
+  .glareshield{position:absolute;left:-6%;right:-6%;bottom:-26px;height:74px;z-index:6;pointer-events:none;
+    background:linear-gradient(180deg,#4a5866,#232a32 55%,#171b20);
+    border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.35);
+    display:flex;justify-content:center;align-items:flex-start;gap:9px;padding-top:13px}
+  .glareshield i{width:12px;height:12px;border-radius:50%;display:block;border:2px solid #0d1013}
+  .dashboard-title{text-align:center;font-weight:900;color:#ffd23f;font-size:17px;margin-bottom:9px}
+  .sign-overlay{top:46px;right:38px}
+  /* cockpit preview on the route-choosing screen: same windows/nose/wings */
+  .preview-windshield{height:224px;margin-top:2px}
+  .preview-windshield .plane-nose{bottom:26px}
+  .preview-cloud{position:absolute;background:#fff;border-radius:999px;opacity:.95;z-index:2;
+    box-shadow:18px 6px 0 -4px #fff,-18px 7px 0 -6px #fff}
+  .dash-strip{display:flex;justify-content:space-around;align-items:center;gap:6px;flex-wrap:wrap;
+    background:linear-gradient(180deg,#39424d,#232a32);border:3px solid #0d1013;border-top:0;
+    border-radius:0 0 20px 20px;padding:10px 8px 12px;text-align:center}
+  .dash-gauge{width:64px;height:64px;border-radius:50%;position:relative;flex:0 0 auto;
+    background:radial-gradient(circle at 50% 42%,#fdfdfd,#cfd8e3);border:5px solid #0d1013}
+  .dash-gauge::after{content:"";position:absolute;left:calc(50% - 2px);bottom:50%;width:4px;height:38%;
+    background:#e63946;border-radius:3px;transform-origin:50% 100%;transform:rotate(38deg)}
+  .dash-item{font-weight:900;color:#eaf5ff;font-size:13.5px;line-height:1.35}
+  .dash-item .dash-big{font-size:30px;line-height:1.15;display:block}
+</style>
+</head>
+<body>
+<div class="cloud" style="width:180px;height:44px;top:40px;left:-40px"></div>
+<div class="cloud" style="width:240px;height:54px;top:120px;right:-70px"></div>
+<div class="cloud" style="width:140px;height:36px;top:300px;left:6%"></div>
+
+<div class="wrap">
+  <!-- REGISTER -->
+  <section id="register">
+    <div class="bigplane" aria-hidden="true">✈️</div>
+    <h1>AIRPLANE</h1>
+    <p class="tagline">350 real airlines from all over the world · each airline has 50 plane models · 17,500 planes!</p>
+    <p class="sub">Start from the cheapest, worst airline and work your way up to the best airline in the world. Every airline you buy comes with all 50 of its plane models — buy all 350 airlines and you own all 17,500 planes! Press an airline card and ALL your top flights automatically use that airline — even airlines not in service anymore, like Spirit and Germanwings! Everyone starts in Security Mode — pay a lot of money to become a Passenger, Flight Attendant or Pilot. Flights take 5 minutes to 1 hour, for real! And careful: this game is NOT easy. 😈</p>
+    <div class="regcard">
+      <label for="nameInput">Register your name to play</label>
+      <input id="nameInput" type="text" autocomplete="off" autocapitalize="words" placeholder="Type your name" maxlength="30">
+      <button id="startBtn" type="button">▶ START FLYING</button>
+      <p class="regnote">Use the same name next time and your money, airlines and planes will still be here.</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game">
+    <div class="topbar">
+      <div class="who">
+        <div class="pname" id="pName">Player</div>
+        <div class="money" id="pMoney">$0</div>
+        <div class="top-airline" id="pTopAirline">✈️ Top flights: —</div>
+        <div class="stats">
+          <span class="stat" id="pAirlines">✈️ Airlines 0/350</span>
+          <span class="stat" id="pPlanes">🛩️ Planes 0/17,500</span>
+          <span class="stat" id="pMode">🛡️ Security Mode</span>
+        </div>
+      </div>
+      <button id="logoutBtn" type="button" aria-label="Log out, back to name screen">✕</button>
+    </div>
+
+    <div class="scene" id="sceneBox">
+      <div class="scenehead">
+        <span class="scenetitle" id="sceneTitle">🛡️ Security Mode</span>
+        <span class="sceneinfo" id="sceneInfo"></span>
+      </div>
+      <div class="flight-airline-bar" id="flightAirlineBar"></div>
+      <div id="sceneBody"></div>
+      <div class="nextbox" id="nextBox"></div>
+    </div>
+
+    <section class="modes" aria-label="Choose your mode">
+      <h2>🎭 Choose Your Mode</h2>
+      <p class="modesub">Everyone starts in <b>Security Mode</b> — Trevor too! Changing mode costs a LOT of money. Once you pay for a mode, you can switch back to it for free. Security, Flight Attendant and Pilot earn money. <b>Passenger does NOT earn — passengers pay for their flights!</b></p>
+      <div class="modegrid" id="modeGrid"></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab on" id="tabAirlines" type="button">✈️ Airlines (350)</button>
+      <button class="tab" id="tabPlanes" type="button">🛩️ Planes (17,500)</button>
+    </div>
+
+    <div class="tools">
+      <input id="search" type="search" placeholder="🔍 Search airlines or planes…" autocomplete="off">
+      <button class="chip on" data-filter="all" type="button">All</button>
+      <button class="chip" data-filter="mine" type="button">Mine ✓</button>
+      <button class="chip" data-filter="next" type="button">Next ⭐</button>
+    </div>
+    <p class="countline" id="countLine"></p>
+    <div class="grid" id="list"></div>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= DATA: exactly 350 REAL airlines from all over the world,
+   #1 cheapest & worst → #350 best (Singapore Airlines). Each entry is [name, country], or
+   [name, country, yearStopped] for airlines NOT in service anymore
+   (Spirit, Germanwings, Pan Am, Air Berlin…) — they are still in the
+   game, buyable and flyable like all the others. ================= */
+var AIRLINES = [
+["Susi Air","Indonesia"],["Tara Air","Nepal"],["Yeti Airlines","Nepal"],["Buddha Air","Nepal"],
+["Wings Air","Indonesia"],["TransNusa","Indonesia"],["Air Panama","Panama"],["Sansa Airlines","Costa Rica"],
+["Tropic Air","Belize"],["Maya Island Air","Belize"],["Cape Air","United States"],["Loganair","United Kingdom"],
+["Air Chathams","New Zealand"],["Aurigny","Guernsey"],["Isles of Scilly Skybus","United Kingdom"],["Bearskin Airlines","Canada"],
+["Perimeter Aviation","Canada"],["Air Inuit","Canada"],["Pacific Coastal Airlines","Canada"],["Air North","Canada"],
+["Buffalo Airways","Canada"],["Grant Aviation","United States"],["Boutique Air","United States"],["Southern Airways Express","United States"],
+["Contour Airlines","United States"],["Airblue","Pakistan"],["Dana Air","Nigeria"],["Max Air","Nigeria"],
+["Fastjet","Zimbabwe"],["Kingfisher Airlines","India",2012],["SpiceJet","India"],["Lion Air","Indonesia"],
+["VietJet Air","Vietnam"],["Jeju Air","South Korea"],["Jin Air","South Korea"],["T'way Air","South Korea"],
+["Peach Aviation","Japan"],["Spring Airlines","China"],["Flair Airlines","Canada"],["Spirit Airlines","United States",true],
+["Frontier Airlines","United States"],["Allegiant Air","United States"],["Avelo Airlines","United States"],["WOW air","Iceland",2019],
+["Sun Country Airlines","United States"],["Breeze Airways","United States"],["JSX","United States"],["Lynx Air","Canada",2024],
+["Canada Jetlines","Canada",2024],["Swoop","Canada",2023],["Bonza","Australia",2024],["Tigerair Australia","Australia",2020],
+["Jetstar Asia","Singapore",2025],["AirAsia X","Malaysia"],["Thai AirAsia","Thailand"],["Nok Air","Thailand"],
+["Thai Lion Air","Thailand"],["Vietravel Airlines","Vietnam"],["Bamboo Airways","Vietnam"],["Pacific Airlines","Vietnam"],
+["Cebgo","Philippines"],["Firefly","Malaysia"],["Batik Air Malaysia","Malaysia"],["Pelita Air","Indonesia"],
+["NAM Air","Indonesia"],["Wizz Air","Hungary"],["Ryanair","Ireland"],["easyJet","United Kingdom"],
+["Volotea","Spain"],["Vueling","Spain"],["Transavia","Netherlands"],["Eurowings","Germany"],
+["Germanwings","Germany",2020],["Jet2","United Kingdom"],["Monarch Airlines","United Kingdom",2017],["Scoot","Singapore"],
+["HK Express","Hong Kong"],["Cebu Pacific","Philippines"],["AirAsia","Malaysia"],["IndiGo","India"],
+["Akasa Air","India"],["Thai VietJet","Thailand"],["Batik Air","Indonesia"],["Super Air Jet","Indonesia"],
+["Citilink","Indonesia"],["Go First","India",2023],["Vistara","India",2024],["Alliance Air","India"],
+["Star Air","India"],["US-Bangla Airlines","Bangladesh"],["Novoair","Bangladesh"],["SereneAir","Pakistan"],
+["AirSial","Pakistan"],["Shaheen Air","Pakistan",2018],["Shree Airlines","Nepal"],["Himalaya Airlines","Nepal"],
+["Bhutan Airlines","Bhutan"],["Myanmar National Airlines","Myanmar"],["Mann Yatanarpon Airlines","Myanmar"],["Lao Skyway","Laos"],
+["Air Cambodia","Cambodia"],["SkyJet Airlines","Philippines"],["AirSWIFT","Philippines"],["Trans Maldivian Airways","Maldives"],
+["Manta Air","Maldives"],["Jetstar","Australia"],["Air Macau","Macau"],["Virgin Australia","Australia"],
+["Rex Airlines","Australia"],["Thomas Cook Airlines","United Kingdom",2019],["WestJet","Canada"],["Porter Airlines","Canada"],
+["Air Transat","Canada"],["Volaris","Mexico"],["Viva Aerobus","Mexico"],["Air India Express","India"],
+["Copa Airlines","Panama"],["Avianca","Colombia"],["LATAM Airlines","Chile"],["Gol Linhas Aéreas","Brazil"],
+["Azul Brazilian Airlines","Brazil"],["Sky Airline","Chile"],["JetSMART","Chile"],["Boliviana de Aviación","Bolivia"],
+["Aerolíneas Argentinas","Argentina"],["Flybondi","Argentina"],["Paranair","Paraguay"],["Amaszonas","Bolivia",2023],
+["Star Perú","Peru"],["Clic Air","Colombia"],["Satena","Colombia"],["Wingo","Colombia"],
+["Arajet","Dominican Republic"],["Cubana de Aviación","Cuba"],["Sunrise Airways","Haiti"],["InterCaribbean Airways","Turks and Caicos"],
+["LIAT","Antigua and Barbuda"],["Winair","Sint Maarten"],["Air Antilles","Guadeloupe"],["Surinam Airways","Suriname"],
+["Trans Guyana Airways","Guyana"],["Voepass","Brazil"],["Avior Airlines","Venezuela"],["Conviasa","Venezuela"],
+["Laser Airlines","Venezuela"],["Caribbean Airlines","Trinidad and Tobago"],["Bahamasair","Bahamas"],["Cayman Airways","Cayman Islands"],
+["Air Tahiti Nui","French Polynesia"],["Fiji Airways","Fiji"],["Hawaiian Airlines","United States"],["Alaska Airlines","United States"],
+["Southwest Airlines","United States"],["JetBlue","United States"],["Icelandair","Iceland"],["Norwegian","Norway"],
+["SAS Scandinavian","Sweden"],["Finnair","Finland"],["Air Baltic","Latvia"],["LOT Polish Airlines","Poland"],
+["Air Berlin","Germany",2017],["Croatia Airlines","Croatia"],["Air Serbia","Serbia"],["TAROM","Romania"],
+["Bulgaria Air","Bulgaria"],["Aer Lingus","Ireland"],["ITA Airways","Italy"],["Brussels Airlines","Belgium"],
+["Luxair","Luxembourg"],["Air Europa","Spain"],["Binter Canarias","Spain"],["Sky Express","Greece"],
+["Olympic Air","Greece"],["KM Malta Airlines","Malta"],["Air Montenegro","Montenegro"],["Air Albania","Albania"],
+["Belavia","Belarus"],["SkyUp Airlines","Ukraine"],["Ukraine International Airlines","Ukraine"],["FlyOne","Moldova"],
+["HiSky","Romania"],["Animawings","Romania"],["Enter Air","Poland"],["Smartwings","Czechia"],
+["Widerøe","Norway"],["Aegean Airlines","Greece"],["Cyprus Airways","Cyprus"],["Flybe","United Kingdom",2020],
+["Alitalia","Italy",2021],["TAP Air Portugal","Portugal"],["Iberia","Spain"],["Swissair","Switzerland",2002],
+["Sabena","Belgium",2001],["Austrian Airlines","Austria"],["Condor","Germany"],["Pegasus Airlines","Türkiye"],
+["SunExpress","Türkiye"],["El Al Israel","Israel"],["Arkia","Israel"],["Israir","Israel"],
+["Royal Jordanian","Jordan"],["Middle East Airlines","Lebanon"],["Kuwait Airways","Kuwait"],["Gulf Air","Bahrain"],
+["Oman Air","Oman"],["flydubai","United Arab Emirates"],["Air Arabia","United Arab Emirates"],["Jazeera Airways","Kuwait"],
+["SalamAir","Oman"],["Nesma Airlines","Saudi Arabia"],["Air Cairo","Egypt"],["Nile Air","Egypt"],
+["Nouvelair","Tunisia"],["Air Arabia Maroc","Morocco"],["Tassili Airlines","Algeria"],["Afriqiyah Airways","Libya"],
+["Libyan Airlines","Libya"],["Iraqi Airways","Iraq"],["Iran Air","Iran"],["Mahan Air","Iran"],
+["Saudia","Saudi Arabia"],["Flynas","Saudi Arabia"],["Flyadeal","Saudi Arabia"],["EgyptAir","Egypt"],
+["Royal Air Maroc","Morocco"],["Tunisair","Tunisia"],["Air Algérie","Algeria"],["Ethiopian Airlines","Ethiopia"],
+["Kenya Airways","Kenya"],["RwandAir","Rwanda"],["Uganda Airlines","Uganda"],["Air Tanzania","Tanzania"],
+["TAAG Angola","Angola"],["LAM Mozambique","Mozambique"],["South African Airways","South Africa"],["Airlink","South Africa"],
+["FlySafair","South Africa"],["Air Mauritius","Mauritius"],["Air Seychelles","Seychelles"],["Air Senegal","Senegal"],
+["Jambojet","Kenya"],["Precision Air","Tanzania"],["Air Botswana","Botswana"],["Air Zimbabwe","Zimbabwe"],
+["Zambia Airways","Zambia"],["Proflight Zambia","Zambia"],["Malawi Airlines","Malawi"],["Madagascar Airlines","Madagascar"],
+["Air Austral","Réunion"],["CemAir","South Africa"],["Lift","South Africa"],["Arik Air","Nigeria"],
+["Aero Contractors","Nigeria"],["Africa World Airlines","Ghana"],["Cabo Verde Airlines","Cabo Verde"],["Air Côte d'Ivoire","Côte d'Ivoire"],
+["ASKY Airlines","Togo"],["Air Peace","Nigeria"],["Ibom Air","Nigeria"],["Pakistan International","Pakistan"],
+["Biman Bangladesh","Bangladesh"],["Jet Airways","India",2019],["SriLankan Airlines","Sri Lanka"],["Nepal Airlines","Nepal"],
+["Drukair","Bhutan"],["Maldivian","Maldives"],["Myanmar Airways","Myanmar"],["Lao Airlines","Laos"],
+["Cambodia Airways","Cambodia"],["Royal Brunei","Brunei"],["Garuda Indonesia","Indonesia"],["Malaysia Airlines","Malaysia"],
+["Thai Airways","Thailand"],["Bangkok Airways","Thailand"],["Vietnam Airlines","Vietnam"],["Hainan Airlines","China"],
+["XiamenAir","China"],["Sichuan Airlines","China"],["Shenzhen Airlines","China"],["Shandong Airlines","China"],
+["Juneyao Airlines","China"],["Tianjin Airlines","China"],["Capital Airlines","China"],["Lucky Air","China"],
+["Spring Japan","Japan"],["ZIPAIR Tokyo","Japan"],["Tigerair Taiwan","Taiwan"],["Mandarin Airlines","Taiwan"],
+["Aero K","South Korea"],["Eastar Jet","South Korea"],["Air Niugini","Papua New Guinea"],["Ansett Australia","Australia",2001],
+["Air Rarotonga","Cook Islands"],["Solomon Airlines","Solomon Islands"],["Skymark Airlines","Japan"],["StarFlyer","Japan"],
+["AIR DO","Japan"],["Solaseed Air","Japan"],["Air Busan","South Korea"],["Air Premia","South Korea"],
+["Greater Bay Airlines","Hong Kong"],["Hong Kong Airlines","Hong Kong"],["Braniff International","United States",1982],["Eastern Air Lines","United States",1991],
+["Trans World Airlines (TWA)","United States",2001],["Northwest Airlines","United States",2010],["Continental Airlines","United States",2012],["US Airways","United States",2015],
+["Virgin Atlantic","United Kingdom"],["Aeroméxico","Mexico"],["Aeroflot","Russia"],["S7 Airlines","Russia"],
+["Pobeda","Russia"],["Ural Airlines","Russia"],["Utair","Russia"],["Uzbekistan Airways","Uzbekistan"],
+["Air Astana","Kazakhstan"],["MIAT Mongolian Airlines","Mongolia"],["Azerbaijan Airlines","Azerbaijan"],["Georgian Airways","Georgia"],
+["Philippine Airlines","Philippines"],["Air India","India"],["Pan Am","United States",1991],["China Eastern","China"],
+["China Southern","China"],["Air China","China"],["Asiana Airlines","South Korea"],["Korean Air","South Korea"],
+["STARLUX Airlines","Taiwan"],["China Airlines","Taiwan"],["EVA Air","Taiwan"],["Swiss International","Switzerland"],
+["Turkish Airlines","Türkiye"],["Air Canada","Canada"],["Air France","France"],["KLM Royal Dutch","Netherlands"],
+["Lufthansa","Germany"],["British Airways","United Kingdom"],["American Airlines","United States"],["United Airlines","United States"],
+["Delta Air Lines","United States"],["Qantas","Australia"],["Air New Zealand","New Zealand"],["Japan Airlines","Japan"],
+["ANA All Nippon","Japan"],["Cathay Pacific","Hong Kong"],["Etihad Airways","United Arab Emirates"],["Qatar Airways","Qatar"],
+["Emirates","United Arab Emirates"],["Singapore Airlines","Singapore"]
+];
+
+/* ================= DATA: all the plane models, cheapest & worst → best ================= */
+var PLANES = [
+"Cessna 172 Skyhawk","Piper PA-28 Cherokee","Cirrus SR22","Diamond DA40","Beechcraft Bonanza G36","Beechcraft King Air 350","Pilatus PC-12",
+"ATR 42-600","ATR 72-600","De Havilland Dash 8 Q400","Embraer ERJ-145","Bombardier CRJ200",
+"Bombardier CRJ700","Bombardier CRJ900","Embraer E170","Embraer E175","Embraer E190","Embraer E195-E2",
+"Airbus A220-100","Airbus A220-300","Boeing 737-700","Boeing 737-800","Boeing 737 MAX 7","Boeing 737 MAX 8",
+"Boeing 737 MAX 10","Airbus A319neo","Airbus A320","Airbus A320neo","Airbus A321","Airbus A321neo",
+"Airbus A321XLR","Boeing 757-200","Boeing 757-300","Boeing 767-300ER","Airbus A330-200","Airbus A330-300",
+"Airbus A330-900neo","Boeing 787-8 Dreamliner","Boeing 787-9 Dreamliner","Boeing 787-10 Dreamliner",
+"Airbus A340-600","Boeing 777-200ER","Boeing 777-300ER","Airbus A350-900","Airbus A350-1000","Boeing 747-400",
+"Boeing 747-8","Airbus A380-800","Boeing 777-8","Boeing 777-9"
+];
+
+var TREVOR_MONEY = 89874664563687748488935883467754565778584465748657479834n;
+
+/* ================= MODES: everyone (Trevor too) starts in Security Mode.
+   Changing mode costs a LOT of money; once paid, switching back is free.
+   Each mode is a REAL scene: security checkpoint, inside the cabin as a
+   passenger, serving ALL the passengers with the trolley, the cockpit.
+   Security / Attendant / Pilot earn money (Pilot most). Passenger does
+   NOT earn — passengers LOSE money paying for their tickets, and they
+   must OWN the airline first before they can fly on it. ================= */
+var MODES = [
+  {id:"security",  icon:"🛡️", name:"Security Mode",        price:0n, mult:1n,
+   desc:"Work at the real airport checkpoint. Scan passengers and X-ray bags — spot the FORBIDDEN items and STOP them! Letting one through loses money."},
+  {id:"passenger", icon:"🧳", name:"Passenger Mode",       price:1000000n, mult:0n,
+   desc:"Sit inside the real plane. Your airline is AUTO — press an airline card and your top flights use it, no choosing underneath. Choose your route (5 minutes to 1 hour) and seat — but you must OWN the airline first. Passengers pay for tickets, so you LOSE money!"},
+  {id:"attendant", icon:"🍽️", name:"Flight Attendant Mode", price:100000000n, mult:2n,
+   desc:"Inside the real cabin with the trolley. Every passenger orders ONE exact food or drink and gets impatient — serve the RIGHT item fast, to ALL 24 passengers!"},
+  {id:"pilot",     icon:"👨‍✈️", name:"Pilot Mode",           price:10000000000n, mult:12n,
+   desc:"Sit INSIDE THE COCKPIT of the plane — big cockpit windows, dashboard gauges and screens in front of you, your plane's nose and wings and the sky through the glass! Big yoke wheel, THROTTLE beside it controls speed, ALL the buttons work, lights on/off orders, questions sometimes, and diving into the ground crashes! Flights take 5 minutes to 1 hour — longer flight, more pay!"}
+];
+function modeById(id){
+  for(var i=0;i<MODES.length;i++) if(MODES[i].id===id) return MODES[i];
+  return MODES[0];
+}
+
+/* costs: every airline / plane costs a different amount, always going up */
+function buildCosts(n, start, num, den){
+  var out=[], c=start;
+  for(var i=0;i<n;i++){ out.push(c); c = c*num/den; if(c<=out[i]) c=out[i]+1n; }
+  return out;
+}
+/* airline prices rise from $100 at #1 (cheapest & worst) to exactly
+   $6,000,000,000,000 at #350 Singapore Airlines (most expensive & best), all 350 different */
+function buildAirlineCosts(){
+  var out=[], first=100, last=6000000000000;
+  for(var i=0;i<AIRLINES.length;i++){
+    var c=BigInt(Math.round(first*Math.pow(last/first, i/(AIRLINES.length-1))));
+    if(i>0&&c<=out[i-1]) c=out[i-1]+1n;
+    out.push(c);
+  }
+  out[out.length-1]=6000000000000n;
+  return out;
+}
+var AIRLINE_COST = buildAirlineCosts();
+var PLANE_COST   = buildCosts(PLANES.length, 50n, 160n, 100n);      /* first plane = $50 */
+/* Earning is SLOW on purpose — this game is not easy. Each owned airline
+   adds only 0.5% of its price to your pay per correct job, so the next
+   airline takes real work (about 27 correct security checks). */
+var AIRLINE_EARN = AIRLINE_COST.map(function(c){ var e=c/200n; return e<1n?1n:e; });
+
+function isDefunct(i){ return !!AIRLINES[i][2]; }
+function defunctLabel(i){
+  if(!AIRLINES[i][2]) return "";
+  return "🚫 Not in service anymore"+(typeof AIRLINES[i][2]==="number"?" (stopped "+AIRLINES[i][2]+")":"");
+}
+function airlineName(i){ return AIRLINES[i][0]; }
+function selectedAirline(){
+  if(!player) return 0;
+  var i=player.selectedAirline;
+  if(i==null||i<0||i>=AIRLINES.length) i=player.airlines>0?player.airlines-1:0;
+  return i;
+}
+function tierName(rank){ /* rank 1..350 */
+  if(rank<=20) return "Worst of the worst 😖";
+  if(rank<=70) return "Super budget";
+  if(rank<=140) return "Budget airline";
+  if(rank<=210) return "Good airline";
+  if(rank<=280) return "Great airline";
+  if(rank<=330) return "Luxury airline ⭐";
+  if(rank<350) return "World's best ⭐⭐";
+  return "👑 THE BEST AIRLINE IN THE WORLD";
+}
+function stars(rank){
+  var s = rank<=35?1:rank<=120?2:rank<=230?3:rank<=320?4:5;
+  return "★★★★★".slice(0,s)+"☆☆☆☆☆".slice(0,5-s);
+}
+/* EACH airline has ALL 50 plane models in its own fleet:
+   350 airlines × 50 models = 17,500 planes in total. */
+var MODELS_PER_AIRLINE = PLANES.length; /* 50 */
+var TOTAL_PLANES = AIRLINES.length * MODELS_PER_AIRLINE; /* 17,500 */
+function planeCount(){ return player ? player.airlines * MODELS_PER_AIRLINE : 0; }
+
+/* flight routes: flight times are 5 minutes to 1 hour of REAL time */
+var ROUTES = [
+  {from:"Singapore", to:"Kuala Lumpur", mins:5},
+  {from:"Singapore", to:"Jakarta", mins:10},
+  {from:"Singapore", to:"Bangkok", mins:15},
+  {from:"Singapore", to:"Hong Kong", mins:25},
+  {from:"Singapore", to:"Tokyo", mins:40},
+  {from:"Singapore", to:"Sydney", mins:50},
+  {from:"Singapore", to:"London", mins:60}
+];
+function fmtClock(ms){
+  if(ms<0) ms=0;
+  var t=Math.round(ms/1000), h=Math.floor(t/3600), m=Math.floor(t%3600/60), sec=t%60;
+  var mm=(h>0&&m<10?"0":"")+m, ss=(sec<10?"0":"")+sec;
+  return (h>0?h+":":"")+mm+":"+ss;
+}
+function angleDiff(a,b){ var d=(a-b)%360; if(d>180)d-=360; if(d<-180)d+=360; return d; }
+
+/* ================= STATE ================= */
+var player=null; /* {name, money:BigInt, airlines, planes, isTrevor, mode, unlocked:[modeIds]} */
+var tab="airlines", filter="all", query="";
+
+function saveKey(name){ return "airplane_save_"+name.trim().toLowerCase(); }
+function save(){
+  if(!player) return;
+  player.planes = planeCount(); /* airlines owned × 50 models each */
+  if(typeof syncFlightSave==="function") syncFlightSave();
+  try{ localStorage.setItem(saveKey(player.name), JSON.stringify({
+    name:player.name, money:player.money.toString(), airlinesVersion:350,
+    airlines:player.airlines, planes:player.planes,
+    mode:player.mode, unlocked:player.unlocked, selectedAirline:selectedAirline(),
+    flight:player.flight||null, paxFlight:player.paxFlight||null,
+    progress:(typeof snapshotProgress==='function'?snapshotProgress():(player.progress||null))
+  })); }catch(e){}
+}
+/* everyone starts in Security Mode with only Security unlocked — Trevor too.
+   A saved mode/unlocked list is kept only if that player already paid for it. */
+function modeState(saved){
+  var unlocked=["security"];
+  if(saved && Array.isArray(saved.unlocked)){
+    saved.unlocked.forEach(function(id){
+      if(modeById(id).id===id && unlocked.indexOf(id)<0) unlocked.push(id);
+    });
+  }
+  var mode=(saved && unlocked.indexOf(saved.mode)>=0) ? saved.mode : "security";
+  return {mode:mode, unlocked:unlocked};
+}
+/* saves from the old 200-airline list: 150 new airlines were slotted in
+   bands, so an old airline number shifts to the same airline's new number.
+   Airlines owned (the count) and planes (owned x 50) do not change;
+   Trevor is lifted to all 350 airlines / 17,500 planes. */
+function migrateAirlineIndex(i){
+  var shifts=[[10,15],[30,20],[50,20],[70,20],[90,20],[110,15],[130,15],[150,15],[170,10]];
+  var old=i;
+  for(var k=0;k<shifts.length;k++) if(old>=shifts[k][0]) i+=shifts[k][1];
+  return i;
+}
+function savedSelected(saved, owned){
+  var i=saved&&saved.selectedAirline;
+  if(typeof i==="number"&&i>=0&&i<AIRLINES.length){
+    if(saved.airlinesVersion!==350&&i<200) i=migrateAirlineIndex(i|0);
+    return i|0;
+  }
+  return owned>0?owned-1:0; /* default: highest airline you own */
+}
+function loadPlayer(name){
+  var isTrevor = name.trim().toLowerCase()==="trevor";
+  var saved=null;
+  try{ saved=JSON.parse(localStorage.getItem(saveKey(name))||"null"); }catch(e){}
+  var ms=modeState(saved);
+  var savedFlight=(saved&&saved.flight)||null, savedPaxFlight=(saved&&saved.paxFlight)||null;
+  if(saved&&saved.airlinesVersion!==350){
+    if(savedFlight&&typeof savedFlight.airline==="number"&&savedFlight.airline<200)
+      savedFlight.airline=migrateAirlineIndex(savedFlight.airline|0);
+    if(savedPaxFlight&&typeof savedPaxFlight.airline==="number"&&savedPaxFlight.airline<200)
+      savedPaxFlight.airline=migrateAirlineIndex(savedPaxFlight.airline|0);
+  }
+  if(isTrevor){
+    /* exact starting money for a fresh Trevor; a saved balance is kept as-is
+       so money he paid to change mode stays paid */
+    var money=TREVOR_MONEY;
+    if(saved && saved.money!=null){ try{ money=BigInt(saved.money); }catch(e){} }
+    return {name:name.trim(), money:money, airlines:AIRLINES.length, planes:TOTAL_PLANES,
+      isTrevor:true, mode:ms.mode, unlocked:ms.unlocked,
+      selectedAirline:savedSelected(saved,AIRLINES.length),
+      flight:savedFlight, paxFlight:savedPaxFlight, progress:(saved&&saved.progress)||null};
+  }
+  if(saved){
+    var m2=0n; try{ m2=BigInt(saved.money||"0"); }catch(e){}
+    var ownedAirlines=Math.min(AIRLINES.length, Math.max(0, saved.airlines|0));
+    /* migration: planes = airlines owned × 50 models each (old 42-model saves lift to the new total) */
+    return {name:name.trim(), money:m2, airlines:ownedAirlines,
+      planes:ownedAirlines*MODELS_PER_AIRLINE,
+      isTrevor:false, mode:ms.mode, unlocked:ms.unlocked,
+      selectedAirline:savedSelected(saved,ownedAirlines),
+      flight:savedFlight, paxFlight:savedPaxFlight, progress:saved.progress||null};
+  }
+  return {name:name.trim(), money:0n, airlines:0, planes:0,
+    isTrevor:false, mode:"security", unlocked:["security"], selectedAirline:0,
+    flight:null, paxFlight:null, progress:null};
+}
+
+function fmt(n){ return "$"+n.toLocaleString("en-US"); }
+/* Base pay grows slowly with owned airlines (0.5% of each price).
+   Security: 1× base per correct check — a fresh player earns $5 a check,
+   so airline #1 ($100) takes 20 correct checks. Attendant: 2× base plus
+   a speed tip per passenger. Pilot: 12× base per minute of flight
+   (5-minute flight = 60× base, 1-hour flight = 720× base) plus ring
+   bonuses. Passenger multiplier is 0: passengers pay, they never earn. */
+function basePay(){
+  var total=5n, i;
+  for(i=0;i<player.airlines;i++) total+=AIRLINE_EARN[i];
+  return total;
+}
+function earnNow(){ return basePay()*modeById(player.mode).mult; }
+function penaltyNow(){ var p=basePay()*2n; return p<10n?10n:p; }
+function routePay(route){ return basePay()*12n*BigInt(route.mins); }
+
+/* ================= UI ================= */
+var $=function(id){return document.getElementById(id);};
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+}
+
+function renderHeader(){
+  $("pName").textContent=(player.isTrevor?"👑 ":"✈️ ")+player.name;
+  $("pMoney").textContent=fmt(player.money);
+  $("pAirlines").textContent="✈️ Airlines "+player.airlines+"/"+AIRLINES.length;
+  $("pPlanes").textContent="🛩️ Planes "+planeCount().toLocaleString("en-US")+"/"+TOTAL_PLANES.toLocaleString("en-US");
+  var mode=modeById(player.mode);
+  $("pMode").textContent=mode.icon+" "+mode.name;
+  var sel=selectedAirline(), selOwned=sel<player.airlines;
+  var selState=selOwned?"✓ YOURS — all your flights use this airline automatically"
+    :sel===player.airlines?"⭐ Next to buy: "+fmt(AIRLINE_COST[sel])+" — passenger flights unlock when you own it"
+    :"🔒 Not yours yet: "+fmt(AIRLINE_COST[sel])+" — buy #"+(player.airlines+1)+" first, in order";
+  $("pTopAirline").innerHTML="✈️ Top flights: #"+(sel+1)+" "+escapeHtml(AIRLINES[sel][0])+
+    (isDefunct(sel)?" 🚫":"")+"<small>"+selState+
+    (isDefunct(sel)?" · "+defunctLabel(sel):"")+"</small>";
+  $("flightAirlineBar").innerHTML="✈️ Top flights: <b>"+escapeHtml(AIRLINES[sel][0])+"</b>"+
+    (isDefunct(sel)?" · "+defunctLabel(sel):"")+
+    " — auto airline, no need to choose underneath ✓";
+  $("sceneTitle").textContent=mode.icon+" "+mode.name;
+  $("sceneInfo").textContent =
+    mode.id==="passenger" ? "🎟️ Passengers pay — you lose money!" :
+    mode.id==="security"  ? "Correct check earns "+fmt(basePay())+" · mistake loses "+fmt(penaltyNow()) :
+    mode.id==="attendant" ? "Right food fast earns "+fmt(earnNow())+" + tip · wrong food earns $0" :
+                            "Flights 5 min–1 hour · longer flight = more pay";
+  var nb=$("nextBox");
+  if(player.airlines>=AIRLINES.length){
+    nb.innerHTML="<div class='nt'>👑 You own ALL 350 airlines!</div>"+
+      "<div>Each airline has 50 models, so you own all <b>17,500 planes</b> — every airline in the world is yours! You are the King of the Sky! 🎉</div>";
+  }else{
+    var n=player.airlines, cost=AIRLINE_COST[n];
+    var pct = player.money>=cost?100:Number(player.money*100n/cost);
+    nb.innerHTML="<div class='nt'>⭐ Next airline: #"+(n+1)+" "+escapeHtml(AIRLINES[n][0])+" ("+escapeHtml(AIRLINES[n][1])+")</div>"+
+      "<div>Costs <b>"+fmt(cost)+"</b> and comes with its <b>50 plane models</b>"+(player.money>=cost?" — you can buy it now! 🎉":" — you need "+fmt(cost-player.money)+" more")+"</div>"+
+      "<div class='bar'><i style='width:"+pct+"%'></i></div>";
+  }
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+function matches(text, rank){
+  if(!query) return true;
+  return text.toLowerCase().indexOf(query)>=0 || String(rank)===query || ("#"+rank)===query;
+}
+
+function renderList(){
+  var html="", shown=0, i;
+  if(tab==="airlines"){
+    for(i=0;i<AIRLINES.length;i++){
+      var rank=i+1, owned=i<player.airlines, isNext=i===player.airlines;
+      if(filter==="mine"&&!owned) continue;
+      if(filter==="next"&&!isNext) continue;
+      if(!matches(AIRLINES[i][0]+" "+AIRLINES[i][1],rank)) continue;
+      shown++;
+      var foot;
+      if(owned) foot="<span class='ownedtag'>✓ YOURS</span>";
+      else if(isNext){
+        var afford=player.money>=AIRLINE_COST[i];
+        foot="<button class='buy' data-buy-airline='"+i+"' "+(afford?"":"disabled")+">"+
+          (afford?"BUY "+fmt(AIRLINE_COST[i]):"Need "+fmt(AIRLINE_COST[i]-player.money)+" more")+"</button>";
+      }else foot="<span class='locktag'>🔒 Buy #"+(player.airlines+1)+" first</span>";
+      var isSel=i===selectedAirline();
+      html+="<article class='card "+(owned?"owned":isNext?"next":"locked")+(isSel?" selected":"")+
+        "' data-select-airline='"+i+"' title='Press to make "+escapeHtml(AIRLINES[i][0])+" your top airline'>"+
+        "<div class='chead'><div class='rank'>#"+rank+"</div><div>"+
+        "<div class='cname'>"+escapeHtml(AIRLINES[i][0])+"</div>"+
+        "<div class='country'>🌍 "+escapeHtml(AIRLINES[i][1])+"</div>"+
+        (isDefunct(i)?"<div class='defunct'>"+defunctLabel(i)+"</div>":"")+
+        (isSel?"<span class='topbadge'>⭐ TOP AIRLINE — your flights use this one</span>":"")+
+        "<div class='stars'>"+stars(rank)+"</div><div class='tier'>"+tierName(rank)+"</div></div></div>"+
+        "<div class='fleetline'>🛩️ 50 models in this airline's fleet"+
+        (owned?" — all 50 are yours ✓":"")+"</div>"+
+        "<button type='button' class='fleetbtn' data-fleet='"+i+"'>See all 50 models 👇</button>"+
+        "<div class='fleetlist' id='fleet-"+i+"'></div>"+
+        "<div class='cfoot' style='margin-top:10px'><div><div class='price'>"+fmt(AIRLINE_COST[i])+"</div>"+
+        "<div class='earn'>adds "+fmt(AIRLINE_EARN[i])+" to your pay per correct job</div></div>"+
+        "<button type='button' class='selectbtn"+(isSel?" is-top":"")+"' data-select-btn='"+i+"'>"+
+        (isSel?"✓ TOP AIRLINE":"⭐ USE THIS AIRLINE")+"</button>"+foot+"</div></article>";
+    }
+    $("countLine").textContent="👆 Press an airline and it goes to the TOP — all your flights use it automatically, no choosing underneath. "+
+      "Showing "+shown+" of ALL 350 real airlines in the world, each with its country 🌍 — cheapest & worst first, best last, including airlines not in service anymore 🚫 (Spirit, Germanwings, Pan Am…). Search to find any airline! "+
+      "Each airline has 50 models. You own "+player.airlines+"/350 airlines and "+
+      planeCount().toLocaleString("en-US")+"/17,500 planes.";
+  }else{
+    /* the 50 model types — EVERY airline you own has all 50 of them */
+    for(i=0;i<PLANES.length;i++){
+      var prank=i+1, have=player.airlines; /* one of this model per owned airline */
+      if(filter==="mine"&&have===0) continue;
+      if(filter==="next"&&player.airlines>=AIRLINES.length) continue;
+      if(!matches(PLANES[i],prank)) continue;
+      shown++;
+      var pfoot = have>0
+        ? "<span class='ownedtag'>✓ YOU HAVE "+have+"</span>"
+        : "<span class='locktag'>🔒 Buy airline #1 to get all 50 models</span>";
+      html+="<article class='card "+(have>0?"owned":"locked")+"'>"+
+        "<div class='chead'><div class='rank'>#"+prank+"</div><div>"+
+        "<div class='cname'>🛩️ "+escapeHtml(PLANES[i])+"</div>"+
+        "<div class='tier'>"+(prank<=9?"Tiny little plane":prank<=23?"Small plane":prank<=41?"Big plane":"Giant jumbo jet 👑")+"</div></div></div>"+
+        "<div class='fleetline'>Every airline has this model in its fleet of 50."+
+        (have>0?" You have <b>"+have+"</b> of them — one from each of your "+have+" airlines."
+               :" Buy an airline and you get this plane with it, plus the other 49 models!")+"</div>"+
+        "<div class='cfoot'><div><div class='price'>Model value "+fmt(PLANE_COST[i])+"</div>"+
+        "<div class='earn'>comes free with every airline you buy</div></div>"+pfoot+"</div></article>";
+    }
+    $("countLine").textContent="The 50 plane models — cheapest & worst first. Every one of the 350 airlines "+
+      "has all 50, so there are 17,500 planes in total. You own "+
+      planeCount().toLocaleString("en-US")+"/17,500 planes ("+player.airlines+" airlines × 50 models).";
+  }
+  $("list").innerHTML = html || "<div class='empty'>Nothing found. Try another search! 🔍</div>";
+}
+function renderModes(){
+  $("modeGrid").innerHTML=MODES.map(function(m){
+    var current=player.mode===m.id, unlocked=player.unlocked.indexOf(m.id)>=0;
+    var btn;
+    if(current) btn="<button class='modebtn current' data-mode='"+m.id+"' type='button'>✓ CURRENT MODE</button>";
+    else if(unlocked) btn="<button class='modebtn' data-mode='"+m.id+"' type='button'>SWITCH — FREE ✓</button>";
+    else btn="<button class='modebtn locked' data-mode='"+m.id+"' type='button'>🔒 PAY "+fmt(m.price)+"</button>";
+    return "<div class='modecard"+(current?" current":"")+"'>"+
+      "<div class='modeicon' aria-hidden='true'>"+m.icon+"</div>"+
+      "<div class='modename'>"+m.name+"</div>"+
+      "<div class='modedesc'>"+m.desc+"</div>"+
+      "<div class='modepay'>"+(m.price===0n?"Free — everyone starts here":fmt(m.price))+"</div>"+btn+"</div>";
+  }).join("");
+}
+function render(){ renderHeader(); renderModes(); renderList(); }
+
+/* ================= ACTIONS ================= */
+$("startBtn").addEventListener("click", start);
+$("nameInput").addEventListener("keydown", function(e){ if(e.key==="Enter") start(); });
+function start(){
+  var name=$("nameInput").value.trim();
+  if(!name){
+    $("nameInput").classList.remove("shake"); void $("nameInput").offsetWidth;
+    $("nameInput").classList.add("shake"); $("nameInput").focus();
+    toast("Type your name first! ✏️"); return;
+  }
+  player=loadPlayer(name);
+  /* EVERYTHING is saved per name and comes back exactly: money, airlines,
+     planes, mode, unlocked modes, streaks, security progress, attendant
+     served/round, passenger airline/seat/route, flights in progress. */
+  sec=defaultSec(); att=defaultAtt(); pax=defaultPax();
+  pilot = player.flight ? revivePilot(player.flight) : defaultPilot();
+  restoreProgress(player.progress);
+  pax.airline=selectedAirline();
+  save();
+  $("register").style.display="none"; $("game").style.display="block";
+  window.scrollTo(0,0); render(); renderScene();
+  var mode=modeById(player.mode);
+  if(player.isTrevor) toast("👑 Welcome Trevor! All 350 airlines in the world and all 17,500 planes are yours! You are in "+mode.name+" "+mode.icon);
+  else if(player.airlines===0&&player.money===0n) toast("Welcome "+player.name+"! You start in Security Mode 🛡️ Check passengers to earn money!");
+  else toast("Welcome back "+player.name+"! You are in "+mode.name+" "+mode.icon);
+}
+$("logoutBtn").addEventListener("click", function(){
+  save(); clearSceneTimers(); player=null;
+  $("game").style.display="none"; $("register").style.display="flex";
+  $("nameInput").value=""; window.scrollTo(0,0); $("nameInput").focus();
+});
+
+/* ================= REAL SCENES =================
+   Security: airport checkpoint, queue of passengers + bags on a belt.
+   Passenger: inside the cabin — choose an airline you OWN, choose a seat
+   on the seat map, pay for the ticket (money goes DOWN).
+   Attendant: cabin full of 24 passengers, serve ALL of them row by row.
+   Pilot: the cockpit — throttle, yoke, gauges, rings, landing. */
+var sceneTimers=[];
+function addSceneTimer(t){ sceneTimers.push(t); return t; }
+function clearSceneTimers(){ sceneTimers.forEach(function(t){clearInterval(t);}); sceneTimers=[]; }
+function renderScene(){
+  if(!player) return;
+  clearSceneTimers(); save();
+  if(player.mode==="security") renderSecurity();
+  else if(player.mode==="passenger") renderPassenger();
+  else if(player.mode==="attendant") renderAttendant();
+  else renderPilot();
+}
+function floatAt(text,cls,x,y){
+  var box=$("sceneBox"); if(!box) return;
+  var d=document.createElement("div"); d.className=cls; d.textContent=text;
+  d.style.left=x+"px"; d.style.top=y+"px"; box.appendChild(d);
+  setTimeout(function(){d.remove();},1150);
+}
+function floatAtEl(text,cls,el){
+  var box=$("sceneBox"), r=el.getBoundingClientRect(), b=box.getBoundingClientRect();
+  floatAt(text,cls,Math.max(4,r.left-b.left+r.width/2-34),Math.max(4,r.top-b.top-8));
+}
+function earnAt(amount,el){
+  player.money+=amount; save(); renderHeader(); renderList();
+  if(el) floatAtEl("+"+fmt(amount),"floatplus",el);
+}
+function loseAt(amount,el){
+  var lost = player.money<amount ? player.money : amount;
+  player.money-=lost; save(); renderHeader(); renderList();
+  if(el) floatAtEl("-"+fmt(amount),"floatminus",el);
+  return lost;
+}
+/* ---- everything saved per name, after every action ---- */
+function snapshotProgress(){
+  if(!player) return null;
+  return {
+    sec:{queue:sec.queue,bags:sec.bags,checked:sec.checked,scanned:sec.scanned,
+         streak:sec.streak,correct:sec.correct,seq:sec.seq,
+         pendingP:sec.pendingP,pendingB:sec.pendingB},
+    att:{round:att.round,activeRow:att.activeRow,pax:att.pax,
+         selected:att.selected,streak:att.streak},
+    pax:{airline:pax.airline,seat:pax.seat,route:pax.route,flights:pax.flights}
+  };
+}
+function restoreProgress(pr){
+  if(!pr) return;
+  try{
+    if(pr.sec){
+      if(Array.isArray(pr.sec.queue)&&pr.sec.queue.length) sec.queue=pr.sec.queue;
+      if(Array.isArray(pr.sec.bags)&&pr.sec.bags.length) sec.bags=pr.sec.bags;
+      sec.checked=pr.sec.checked|0; sec.scanned=pr.sec.scanned|0;
+      sec.streak=pr.sec.streak|0; sec.correct=pr.sec.correct|0;
+      sec.seq=pr.sec.seq|0;
+      sec.pendingP=pr.sec.pendingP||null; sec.pendingB=pr.sec.pendingB||null;
+    }
+    if(pr.att){
+      att.round=Math.max(1,pr.att.round|0);
+      att.activeRow=Math.min(3,Math.max(0,pr.att.activeRow|0));
+      if(Array.isArray(pr.att.pax)&&pr.att.pax.length===24) att.pax=pr.att.pax;
+      att.selected=(pr.att.selected==null?null:pr.att.selected);
+      att.streak=pr.att.streak|0;
+    }
+    if(pr.pax){
+      pax.airline=(pr.pax.airline==null?null:pr.pax.airline);
+      pax.seat=pr.pax.seat||null;
+      pax.route=Math.min(ROUTES.length-1,Math.max(0,pr.pax.route|0));
+      pax.flights=pr.pax.flights|0;
+    }
+  }catch(e){}
+}
+window.addEventListener("beforeunload",function(){ save(); });
+
+/* drawn people, so the scenes look real */
+var SKIN=["#f6cfa5","#e8b088","#c68642","#8d5524","#ffdbac","#a0663a"];
+var SHIRT=["#e63946","#1d7fd6","#ffb020","#0a9d58","#7b5cd6","#ff7ab6","#00a6c8","#ff7a1a","#2ec4b6","#ef476f"];
+var HAIR=["#2b2b2b","#5a3a1a","#141414","#8a6d1a","#c0c0c0","#3a2a4a","#7a3b12"];
+var PANTS=["#33506b","#5b4a8a","#3a6e4f","#8a5a2b","#444c56"];
+function personSVG(i){
+  var skin=SKIN[i%6],shirt=SHIRT[(i*3+1)%10],hair=HAIR[(i*5+2)%7],pants=PANTS[(i*7+3)%5];
+  return "<svg viewBox='0 0 60 112' aria-hidden='true'>"+
+   "<rect x='17' y='70' width='11' height='34' rx='5' fill='"+pants+"'/>"+
+   "<rect x='32' y='70' width='11' height='34' rx='5' fill='"+pants+"'/>"+
+   "<ellipse cx='21' cy='106' rx='9' ry='5' fill='#222'/><ellipse cx='39' cy='106' rx='9' ry='5' fill='#222'/>"+
+   "<rect x='8' y='42' width='10' height='34' rx='5' fill='"+shirt+"'/>"+
+   "<rect x='42' y='42' width='10' height='34' rx='5' fill='"+shirt+"'/>"+
+   "<rect x='15' y='38' width='30' height='38' rx='10' fill='"+shirt+"'/>"+
+   "<circle cx='30' cy='24' r='15' fill='"+skin+"'/>"+
+   "<path d='M15 25a15 15 0 0 1 30 0l0-5a15 11 0 0 0-30 0z' fill='"+hair+"'/>"+
+   "<circle cx='24.5' cy='26' r='2' fill='#222'/><circle cx='35.5' cy='26' r='2' fill='#222'/>"+
+   "<path d='M25 32q5 4 10 0' stroke='#222' stroke-width='2' fill='none' stroke-linecap='round'/></svg>";
+}
+function headSVG(i){
+  var skin=SKIN[i%6],shirt=SHIRT[(i*3+1)%10],hair=HAIR[(i*5+2)%7];
+  return "<svg viewBox='0 0 60 56' aria-hidden='true'>"+
+   "<rect x='7' y='38' width='46' height='18' rx='9' fill='"+shirt+"'/>"+
+   "<circle cx='30' cy='22' r='16' fill='"+skin+"'/>"+
+   "<path d='M14 23a16 16 0 0 1 32 0l0-5a16 12 0 0 0-32 0z' fill='"+hair+"'/>"+
+   "<circle cx='24' cy='24' r='2.1' fill='#222'/><circle cx='36' cy='24' r='2.1' fill='#222'/>"+
+   "<path d='M24.5 30.5q5.5 4.5 11 0' stroke='#222' stroke-width='2' fill='none' stroke-linecap='round'/></svg>";
+}
+function bagSVG(i){
+  var colors=["#e63946","#1d7fd6","#ffb020","#0a9d58","#7b5cd6","#ff7ab6","#00a6c8"];
+  var c=colors[i%7];
+  return "<svg viewBox='0 0 70 92' aria-hidden='true'>"+
+   "<rect x='24' y='4' width='22' height='16' rx='7' fill='none' stroke='#5b7a99' stroke-width='5'/>"+
+   "<rect x='8' y='18' width='54' height='62' rx='12' fill='"+c+"'/>"+
+   "<rect x='8' y='40' width='54' height='9' fill='rgba(0,0,0,.22)'/>"+
+   "<rect x='30' y='18' width='10' height='62' fill='rgba(255,255,255,.35)'/>"+
+   "<circle cx='20' cy='86' r='6' fill='#222'/><circle cx='50' cy='86' r='6' fill='#222'/></svg>";
+}
+
+/* ---------- SECURITY: the checkpoint (HARD — spot forbidden items!) ---------- */
+var FORBIDDEN=[
+ {icon:"🔪",name:"Knife"},{icon:"✂️",name:"Scissors"},{icon:"🍾",name:"Big bottle"},
+ {icon:"🔫",name:"Gun"},{icon:"🧨",name:"Firework"},{icon:"🪓",name:"Axe"}
+];
+var SAFE_ITEMS=[
+ {icon:"📱",name:"Phone"},{icon:"🔑",name:"Keys"},{icon:"🎧",name:"Headphones"},
+ {icon:"📚",name:"Book"},{icon:"🧸",name:"Teddy"},{icon:"👟",name:"Shoes"},
+ {icon:"🕶️",name:"Sunglasses"},{icon:"💻",name:"Laptop"},{icon:"🍎",name:"Apple"},
+ {icon:"🧴",name:"Small shampoo"},{icon:"⌚",name:"Watch"},{icon:"📷",name:"Camera"}
+];
+function defaultSec(){
+  return {queue:[],bags:[],checked:0,scanned:0,streak:0,correct:0,seq:0,
+          busyP:false,busyB:false,pendingP:null,pendingB:null,patience:26,maxPatience:26};
+}
+var sec=defaultSec();
+function secMaxPatience(){ return Math.max(10, 26-Math.floor(sec.checked/5)*2); }
+function makeItems(forbiddenChance){
+  var items=[], used={};
+  while(items.length<3){
+    var it=SAFE_ITEMS[Math.floor(Math.random()*SAFE_ITEMS.length)];
+    if(!used[it.name]){ used[it.name]=1; items.push(it); }
+  }
+  var bad=null;
+  if(Math.random()<forbiddenChance){
+    bad=FORBIDDEN[Math.floor(Math.random()*FORBIDDEN.length)];
+    items.splice(Math.floor(Math.random()*(items.length+1)),0,bad);
+  }
+  return {items:items,forbidden:bad};
+}
+/* ---- DRAWN items: pictures only, no words naming what is hidden.
+   The player must LOOK at the drawing and decide. xray=true draws the
+   same shapes in glowing X-ray colours (all items alike, so the colour
+   does not give the answer away — only the shape does). ---- */
+function itemArt(name,x){
+  var p=x?{metal:"rgba(87,215,255,.42)",metal2:"#57d7ff",warm:"rgba(255,176,32,.55)",warm2:"#ffb020",
+           green:"rgba(127,230,174,.5)",dark:"rgba(223,249,255,.85)",line:"#bff3ff",red:"rgba(255,122,182,.55)",
+           paper:"rgba(255,255,255,.28)",brown:"rgba(255,176,32,.55)"}
+         :{metal:"#dfe7ef",metal2:"#93a5ba",warm:"#ffb020",warm2:"#ff7a1a",
+           green:"#0a9d58",dark:"#22364a",line:"#22364a",red:"#e63946",
+           paper:"#ffffff",brown:"#8a5a2b"};
+  var s="stroke='"+p.line+"' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'";
+  switch(name){
+    case "Knife": return "<path d='M22 42 L50 8 q3 -3 5 1 q2 12 -6 22 L32 48z' fill='"+p.metal+"' "+s+"/>"+
+      "<path d='M28 40 L50 14' stroke='"+p.metal2+"' stroke-width='3' stroke-linecap='round'/>"+
+      "<rect x='6' y='44' width='24' height='10' rx='5' transform='rotate(-42 18 49)' fill='"+p.brown+"' "+s+"/>";
+    case "Scissors": return "<polygon points='26,30 52,8 54,18 32,34' fill='"+p.metal+"' "+s+"/>"+
+      "<polygon points='26,34 52,56 54,46 32,30' fill='"+p.metal+"' "+s+"/>"+
+      "<circle cx='30' cy='32' r='3.5' fill='"+p.dark+"'/>"+
+      "<circle cx='16' cy='18' r='9' fill='none' stroke='"+p.red+"' stroke-width='5'/>"+
+      "<circle cx='16' cy='46' r='9' fill='none' stroke='"+p.red+"' stroke-width='5'/>";
+    case "Big bottle": return "<rect x='26' y='4' width='12' height='8' rx='2' fill='"+p.red+"' "+s+"/>"+
+      "<path d='M27 12 h10 v8 q9 5 9 16 v18 q0 6 -6 6 h-16 q-6 0 -6 -6 v-18 q0 -11 9 -16 z' fill='"+p.green+"' "+s+"/>"+
+      "<rect x='18' y='34' width='28' height='15' fill='"+p.paper+"' "+s+"/>"+
+      "<circle cx='32' cy='41.5' r='4.5' fill='"+p.warm2+"'/>"+
+      "<path d='M24 20 q-3 8 -3 16' stroke='"+p.paper+"' stroke-width='3.5' fill='none' stroke-linecap='round'/>";
+    case "Gun": return "<path d='M8 18 h42 q4 0 4 5 v7 h-22 l3 20 q.6 5 -4.5 5 h-9 q-4.5 0 -5.5 -4.5 L12 34 H8 z' fill='"+p.dark+"' "+s+"/>"+
+      "<rect x='44' y='22' width='12' height='6' fill='"+p.metal2+"' "+s+"/>"+
+      "<path d='M26 34 q7 1 7 8' fill='none' stroke='"+p.line+"' stroke-width='3.5' stroke-linecap='round'/>"+
+      "<rect x='14' y='12' width='7' height='7' fill='"+p.dark+"' "+s+"/>";
+    case "Firework": return "<path d='M32 3 l4 9 h-8 z' fill='"+p.warm2+"' "+s+"/>"+
+      "<rect x='22' y='12' width='20' height='34' rx='4' fill='"+p.red+"' "+s+"/>"+
+      "<path d='M22 22 l20 8 M22 34 l20 8' stroke='"+p.paper+"' stroke-width='4'/>"+
+      "<path d='M32 46 v6 M24 46 l-4 8 M40 46 l4 8' stroke='"+p.warm2+"' stroke-width='3.5' stroke-linecap='round'/>"+
+      "<path d='M14 56 l3 3 M50 56 l-3 3 M32 55 v5' stroke='"+p.warm+"' stroke-width='3.5' stroke-linecap='round'/>";
+    case "Axe": return "<rect x='28' y='20' width='9' height='40' rx='4' transform='rotate(24 32 40)' fill='"+p.brown+"' "+s+"/>"+
+      "<path d='M18 6 q20 -4 30 8 q-4 14 -18 18 q-10 -12 -12 -26z' fill='"+p.metal+"' "+s+"/>"+
+      "<path d='M44 12 q-3 10 -12 16' stroke='"+p.metal2+"' stroke-width='3.5' fill='none' stroke-linecap='round'/>";
+    case "Phone": return "<rect x='19' y='5' width='26' height='54' rx='6' fill='"+p.dark+"' "+s+"/>"+
+      "<rect x='23' y='12' width='18' height='36' rx='3' fill='"+(x?p.metal:"#7ec8f7")+"'/>"+
+      "<circle cx='32' cy='53.5' r='2.6' fill='"+p.paper+"'/>"+
+      "<path d='M27 20 l8 8 M27 32 l8 8' stroke='"+p.paper+"' stroke-width='3' stroke-linecap='round'/>";
+    case "Keys": return "<circle cx='22' cy='18' r='11' fill='none' stroke='"+p.metal2+"' stroke-width='4.5'/>"+
+      "<path d='M29 26 L50 47 M42 39 l8 -2 M47 44 l8 -2' stroke='"+p.warm2+"' stroke-width='5.5' stroke-linecap='round'/>"+
+      "<path d='M24 28 L14 50 M17 43 l-7 1' stroke='"+p.metal2+"' stroke-width='5' stroke-linecap='round'/>";
+    case "Headphones": return "<path d='M14 44 v-8 a18 18 0 0 1 36 0 v8' fill='none' stroke='"+p.dark+"' stroke-width='6' stroke-linecap='round'/>"+
+      "<rect x='8' y='38' width='13' height='20' rx='6' fill='"+p.red+"' "+s+"/>"+
+      "<rect x='43' y='38' width='13' height='20' rx='6' fill='"+p.red+"' "+s+"/>"+
+      "<path d='M50 58 q0 4 -8 4' fill='none' stroke='"+p.dark+"' stroke-width='3.5' stroke-linecap='round'/>";
+    case "Book": return "<path d='M16 8 h30 q4 0 4 4 v44 h-30 q-6 0 -6 -6 v-36 q0 -6 6 -6z' fill='"+p.red+"' "+s+"/>"+
+      "<path d='M20 8 v42 q0 6 6 6' fill='none' stroke='"+p.paper+"' stroke-width='4'/>"+
+      "<rect x='27' y='18' width='16' height='13' rx='2' fill='"+p.paper+"'/>"+
+      "<path d='M27 40 h16 M27 47 h12' stroke='"+p.paper+"' stroke-width='3.5' stroke-linecap='round'/>";
+    case "Teddy": return "<circle cx='19' cy='15' r='8' fill='"+p.brown+"' "+s+"/><circle cx='45' cy='15' r='8' fill='"+p.brown+"' "+s+"/>"+
+      "<circle cx='19' cy='15' r='3.5' fill='"+p.warm+"'/><circle cx='45' cy='15' r='3.5' fill='"+p.warm+"'/>"+
+      "<ellipse cx='13' cy='42' rx='7' ry='11' transform='rotate(24 13 42)' fill='"+p.brown+"' "+s+"/>"+
+      "<ellipse cx='51' cy='42' rx='7' ry='11' transform='rotate(-24 51 42)' fill='"+p.brown+"' "+s+"/>"+
+      "<ellipse cx='22' cy='57' rx='8' ry='6' fill='"+p.brown+"' "+s+"/><ellipse cx='42' cy='57' rx='8' ry='6' fill='"+p.brown+"' "+s+"/>"+
+      "<ellipse cx='32' cy='46' rx='14' ry='13' fill='"+p.brown+"' "+s+"/><ellipse cx='32' cy='48' rx='8' ry='8' fill='"+p.warm+"'/>"+
+      "<circle cx='32' cy='24' r='14' fill='"+p.brown+"' "+s+"/><ellipse cx='32' cy='29' rx='7' ry='5.5' fill='"+p.warm+"'/>"+
+      "<circle cx='27' cy='21' r='2' fill='"+p.dark+"'/><circle cx='37' cy='21' r='2' fill='"+p.dark+"'/><circle cx='32' cy='27.5' r='2.2' fill='"+p.dark+"'/>"
+    case "Shoes": return "<path d='M6 44 q14 -2 22 -12 l6 -8 q2 -3 6 -1 l4 3 q10 8 14 12 v6 z' fill='"+p.red+"' "+s+"/>"+
+      "<path d='M6 44 h52 v7 q0 4 -4 4 h-44 q-4 0 -4 -4 z' fill='"+p.paper+"' "+s+"/>"+
+      "<path d='M32 28 l7 5 M37 23 l7 5 M27 33 l7 5' stroke='"+p.paper+"' stroke-width='3.5' stroke-linecap='round'/>";
+    case "Sunglasses": return "<path d='M6 22 h52 M10 22 l-3 -8 M54 22 l3 -8' stroke='"+p.dark+"' stroke-width='4' stroke-linecap='round'/>"+
+      "<path d='M8 24 h20 l-2.5 14 q-.8 5 -6 5 h-4 q-5 0 -6 -5 z' fill='"+p.dark+"' "+s+"/>"+
+      "<path d='M36 24 h20 l-1.5 14 q-1 5 -6 5 h-4 q-5.2 0 -6 -5 z' fill='"+p.dark+"' "+s+"/>"+
+      "<path d='M13 29 l6 8 M41 29 l6 8' stroke='"+p.paper+"' stroke-width='3' stroke-linecap='round'/>";
+    case "Laptop": return "<rect x='13' y='10' width='38' height='30' rx='4' fill='"+p.dark+"' "+s+"/>"+
+      "<rect x='17' y='14' width='30' height='22' rx='2' fill='"+(x?p.metal:"#7ec8f7")+"'/>"+
+      "<path d='M8 44 h48 l4 9 q.8 4 -4 4 h-48 q-4.8 0 -4 -4 z' fill='"+p.metal2+"' "+s+"/>"+
+      "<rect x='26' y='48' width='12' height='4' rx='2' fill='"+p.dark+"'/>"+
+      "<path d='M23 30 l6 -7 l5 5 l7 -8' fill='none' stroke='"+p.paper+"' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>";
+    case "Apple": return "<path d='M32 20 q3 -9 12 -11 q1 10 -8 12' fill='"+p.green+"' "+s+"/>"+
+      "<path d='M32 22 q-2 -6 -6 -9' fill='none' stroke='"+p.brown+"' stroke-width='4' stroke-linecap='round'/>"+
+      "<path d='M32 24 q-13 -8 -19 4 q-5 12 5 25 q5 6 14 2 q9 4 14 -2 q10 -13 5 -25 q-6 -12 -19 -4z' fill='"+p.red+"' "+s+"/>"+
+      "<path d='M22 32 q-3 7 1 14' stroke='"+p.paper+"' stroke-width='4' fill='none' stroke-linecap='round'/>";
+    case "Small shampoo": return "<rect x='27' y='6' width='10' height='7' rx='2' fill='"+p.dark+"' "+s+"/>"+
+      "<path d='M37 8 h9' stroke='"+p.dark+"' stroke-width='4.5' stroke-linecap='round'/>"+
+      "<path d='M24 13 h16 v7 q6 3 6 10 v22 q0 6 -6 6 h-16 q-6 0 -6 -6 v-22 q0 -7 6 -10z' fill='"+(x?p.red:"#ff7ab6")+"' "+s+"/>"+
+      "<rect x='23' y='33' width='18' height='14' rx='3' fill='"+p.paper+"' "+s+"/>"+
+      "<circle cx='29' cy='40' r='2.6' fill='"+(x?p.metal2:"#7ec8f7")+"'/><circle cx='36' cy='40' r='2' fill='"+(x?p.metal2:"#7ec8f7")+"'/>"
+    case "Watch": return "<rect x='25' y='3' width='14' height='58' rx='6' fill='"+p.brown+"' "+s+"/>"+
+      "<circle cx='32' cy='32' r='17' fill='"+p.warm2+"' "+s+"/><circle cx='32' cy='32' r='13' fill='"+p.paper+"'/>"+
+      "<path d='M32 32 V23 M32 32 l7 4' stroke='"+p.dark+"' stroke-width='3.5' stroke-linecap='round'/>"+
+      "<circle cx='32' cy='32' r='2.4' fill='"+p.dark+"'/>"
+    case "Camera": return "<rect x='24' y='13' width='16' height='9' rx='3' fill='"+p.dark+"' "+s+"/>"+
+      "<rect x='7' y='20' width='50' height='34' rx='7' fill='"+p.dark+"' "+s+"/>"+
+      "<circle cx='32' cy='37' r='12' fill='"+p.metal2+"' "+s+"/><circle cx='32' cy='37' r='7.5' fill='"+(x?p.metal:"#0b2a4a")+"'/>"+
+      "<circle cx='29' cy='34' r='2.6' fill='"+p.paper+"'/>"+
+      "<rect x='11' y='25' width='9' height='6' rx='2' fill='"+p.warm2+"'/>"
+    default: return "<circle cx='32' cy='32' r='20' fill='"+p.metal+"' "+s+"/>";
+  }
+}
+function itemSVG(name,x){
+  return "<svg viewBox='0 0 64 64' aria-hidden='true'>"+itemArt(name,x)+"</svg>";
+}
+/* the six forbidden shapes, drawn with a red slash — the picture chart */
+function forbiddenChartHTML(){
+  return "<div class='forbidden-chart'><span class='no-sign' aria-hidden='true'>🚫</span>"+
+   FORBIDDEN.map(function(it){
+     return "<span class='forbid-tile' aria-hidden='true'>"+itemSVG(it.name,false)+"</span>";
+   }).join("")+"</div>";
+}
+/* X-ray drawing: the bag outline with its contents drawn inside it */
+function xrayBagHTML(items){
+  var pos=items.length>3?[[36,74],[100,68],[164,74],[228,68]]:[[62,72],[131,66],[200,72]];
+  var inner=items.map(function(it,i){
+    var q=pos[i], rot=(i%2?6:-6);
+    return "<svg x='"+q[0]+"' y='"+q[1]+"' width='60' height='60' viewBox='0 0 64 64' "+
+      "transform='rotate("+rot+" "+(q[0]+30)+" "+(q[1]+30)+")'>"+itemArt(it.name,true)+"</svg>";
+  }).join("");
+  return "<svg class='xray-bag-svg' viewBox='0 0 320 190' role='img' aria-label='X-ray drawing of the bag'>"+
+   "<rect x='4' y='4' width='312' height='182' rx='14' fill='rgba(0,200,255,.07)'/>"+
+   "<path d='M20 50 h280 M20 95 h280 M20 140 h280' stroke='rgba(127,230,255,.16)' stroke-width='2'/>"+
+   "<rect x='128' y='14' width='64' height='26' rx='12' fill='none' stroke='#7fe6ff' stroke-width='5'/>"+
+   "<rect x='22' y='38' width='276' height='122' rx='24' fill='rgba(87,215,255,.10)' stroke='#7fe6ff' stroke-width='5'/>"+
+   "<path d='M22 66 h276' stroke='rgba(127,230,255,.55)' stroke-width='4' stroke-dasharray='9 7'/>"+
+   inner+
+   "<circle cx='62' cy='172' r='10' fill='none' stroke='#7fe6ff' stroke-width='5'/>"+
+   "<circle cx='258' cy='172' r='10' fill='none' stroke='#7fe6ff' stroke-width='5'/></svg>";
+}
+/* body-scanner drawing: the passenger, with what they carry drawn on them */
+function bodyScanHTML(items){
+  var pos=items.length>3?[[16,84],[128,84],[16,152],[128,152]]:[[16,92],[128,92],[72,158]];
+  var inner=items.map(function(it,i){
+    var q=pos[i], rot=(i%2?7:-7);
+    return "<svg x='"+q[0]+"' y='"+q[1]+"' width='56' height='56' viewBox='0 0 64 64' "+
+      "transform='rotate("+rot+" "+(q[0]+28)+" "+(q[1]+28)+")'>"+itemArt(it.name,true)+"</svg>";
+  }).join("");
+  return "<div class='body-scan'><svg class='body-scan-svg' viewBox='0 0 200 238' role='img' "+
+   "aria-label='Body scanner drawing of the passenger'>"+
+   "<path d='M8 8 h34 M8 8 v34 M192 8 h-34 M192 8 v34 M8 230 h34 M8 230 v-34 M192 230 h-34 M192 230 v-34' "+
+   "stroke='#57d7ff' stroke-width='5' fill='none' stroke-linecap='round'/>"+
+   "<rect x='14' y='66' width='172' height='7' rx='3.5' fill='rgba(87,215,255,.75)'/>"+
+   "<g fill='rgba(87,215,255,.30)' stroke='#7fe6ff' stroke-width='4' stroke-linejoin='round'>"+
+   "<circle cx='100' cy='38' r='21'/>"+
+   "<path d='M74 66 q26 -10 52 0 l7 62 q1 12 -11 12 h-44 q-12 0 -11 -12z'/>"+
+   "<path d='M72 72 l-20 58 q-3 10 6 12 q8 2 11 -7 l13 -44z'/>"+
+   "<path d='M128 72 l20 58 q3 10 -6 12 q-8 2 -11 -7 l-13 -44z'/>"+
+   "<path d='M80 140 h17 l3 72 q0 10 -9 10 q-9 0 -10 -10z'/>"+
+   "<path d='M103 140 h17 l-1 72 q-1 10 -10 10 q-9 0 -9 -10z'/></g>"+
+   "<circle cx='92' cy='36' r='3' fill='#dff9ff'/><circle cx='108' cy='36' r='3' fill='#dff9ff'/>"+
+   "<path d='M82 88 q18 8 36 0 M82 104 q18 8 36 0 M100 72 v58' stroke='rgba(223,249,255,.65)' "+
+   "stroke-width='3' fill='none' stroke-linecap='round'/>"+
+   inner+"</svg></div>";
+}
+function decisionHTML(kind,pending){
+  if(!pending) return "";
+  return "<div class='decision'>"+
+   (kind==="person" ? bodyScanHTML(pending.items) : "")+
+   "<div class='look'>👀 Look at the drawing!</div>"+
+   forbiddenChartHTML()+
+   "<div class='q'>See one of these? 🛑 STOP! &nbsp; All clean? ✅ LET THROUGH</div>"+
+   "<div class='decide-row'>"+
+   "<button type='button' class='btn-pass' data-act='sec-decide' data-kind='"+kind+"' data-decision='pass'>✅ LET THROUGH</button>"+
+   "<button type='button' class='btn-stop' data-act='sec-decide' data-kind='"+kind+"' data-decision='stop'>🛑 STOP!</button>"+
+   "</div></div>";
+}
+function renderSecurity(){
+  if(!sec.queue.length){
+    for(var i=0;i<5;i++) sec.queue.push(sec.seq++);
+    sec.bags=[sec.seq++,sec.seq++,sec.seq++];
+  }
+  sec.maxPatience=secMaxPatience();
+  if(sec.patience>sec.maxPatience||sec.patience<=0) sec.patience=sec.maxPatience;
+  $("sceneBody").innerHTML=
+   "<div class='sec-scene'><div class='sec-sign'>🛡️ SECURITY CHECKPOINT — ✈️ "+escapeHtml(AIRLINES[selectedAirline()][0])+" flights"+
+   forbiddenChartHTML()+"</div>"+
+   "<div class='sec-grid'>"+
+    "<div class='sec-panel'><h3>🚶 Passengers — tap the FRONT passenger, look at the scanner drawing 👀, then LET THROUGH or STOP them</h3>"+
+     "<div class='sec-lane'><div class='queue' id='secQueue'></div>"+
+     "<div class='arch' id='secArch'><div class='arch-top'>SCANNER</div><div class='arch-light'></div>"+
+     "<div class='arch-beam'></div><div class='arch-person' id='archPerson'></div></div></div>"+
+     "<div class='patience-wrap'>⏳ Front passenger patience: <span id='secPatienceNum'>"+sec.patience+"</span>s"+
+     "<div class='patience-bar'><i id='secPatienceBar' style='width:"+Math.round(sec.patience/sec.maxPatience*100)+"%'></i></div></div>"+
+     "<div id='secDecisionP'>"+decisionHTML("person",sec.pendingP)+"</div>"+
+     "<div class='sec-count' id='secCountP'></div></div>"+
+    "<div class='sec-panel'><h3>🧳 Bags — tap a bag, look at the X-ray drawing 👀, then LET THROUGH or STOP it</h3>"+
+     "<div class='xray-screen' id='xrayScreen'>"+(sec.pendingB
+        ? xrayBagHTML(sec.pendingB.items)
+        : "<span class='xs-label'>X-RAY SCREEN<br>Tap a bag below 👇</span>")+"</div>"+
+     "<div id='secDecisionB'>"+decisionHTML("bag",sec.pendingB)+"</div>"+
+     "<div class='belt-wrap'><div class='xray-tunnel'>⬆ X-RAY TUNNEL ⬆</div><div class='belt' id='secBelt'></div></div>"+
+     "<div class='sec-count' id='secCountB'></div></div>"+
+   "</div><div class='streakline' id='secStreak'></div>"+
+   "<p class='scene-hint'>Correct check earns <b>"+fmt(basePay())+"</b>. Stopping a forbidden item earns double! "+
+   "Letting a forbidden item through — or stopping a clean person — loses <b>"+fmt(penaltyNow())+"</b> and breaks your streak. "+
+   "The queue gets faster and faster. This is NOT easy! 😈</p></div>";
+  drawQueue(); drawBags(); drawSecCounts();
+  if(sec.pendingP) $("archPerson").innerHTML=personSVG(sec.queue[0]);
+  addSceneTimer(setInterval(secTick,1000));
+}
+function secTick(){
+  if(!player||player.mode!=="security") return;
+  if(sec.busyP||sec.pendingP) return; /* deciding pauses the queue */
+  sec.patience--;
+  var num=$("secPatienceNum"), bar=$("secPatienceBar");
+  if(num) num.textContent=Math.max(0,sec.patience);
+  if(bar) bar.style.width=Math.max(0,Math.round(sec.patience/sec.maxPatience*100))+"%";
+  if(sec.patience<=0){
+    sec.streak=0;
+    loseAt(penaltyNow(),$("secArch"));
+    toast("😡 Too slow! The passenger stormed off. You lost "+fmt(penaltyNow())+" and your streak!");
+    sec.queue.shift(); sec.queue.push(sec.seq++);
+    sec.maxPatience=secMaxPatience(); sec.patience=sec.maxPatience;
+    drawQueue(); drawSecCounts(); save();
+  }
+}
+function drawQueue(){
+  var q=$("secQueue"); if(!q) return;
+  q.innerHTML=sec.queue.map(function(id,i){
+    return "<button type='button' class='person-btn"+(i===0?" front":"")+"' data-act='scan-person' data-i='"+i+
+      "' aria-label='Passenger "+(i+1)+" in the queue'>"+personSVG(id)+"</button>";
+  }).join("");
+}
+function drawBags(){
+  var b=$("secBelt"); if(!b) return;
+  b.innerHTML=sec.bags.map(function(id,i){
+    return "<button type='button' class='bag-btn' data-act='scan-bag' data-i='"+i+
+      "' aria-label='Bag on the conveyor belt'>"+bagSVG(id)+"</button>";
+  }).join("");
+}
+function drawSecCounts(){
+  var p=$("secCountP"),b=$("secCountB"),st=$("secStreak"); if(!p||!b) return;
+  p.textContent="✓ Passengers checked: "+sec.checked;
+  b.textContent="✓ Bags X-rayed: "+sec.scanned;
+  if(st) st.textContent="🔥 Streak: "+sec.streak+" correct in a row"+
+    (sec.streak>0&&sec.streak%5===0?" — bonus! 🎉":"")+" · Total correct: "+sec.correct;
+}
+function scanPerson(btn){
+  if(sec.busyP||sec.pendingP) return;
+  if(+btn.getAttribute("data-i")!==0){ toast("🚶 Scan the FRONT passenger first!"); return; }
+  sec.busyP=true;
+  var arch=$("secArch");
+  btn.style.visibility="hidden";
+  $("archPerson").innerHTML=personSVG(sec.queue[0]);
+  arch.className="arch scanning";
+  setTimeout(function(){
+    sec.busyP=false;
+    if(!player||player.mode!=="security") return;
+    sec.pendingP=makeItems(0.3);
+    arch.className="arch";
+    $("secDecisionP").innerHTML=decisionHTML("person",sec.pendingP);
+    save();
+  },700);
+}
+function scanBag(btn){
+  if(sec.busyB||sec.pendingB) return;
+  sec.busyB=true;
+  var i=+btn.getAttribute("data-i"), screen=$("xrayScreen");
+  btn.classList.add("scanning");
+  screen.innerHTML="<span class='xs-label'>X-RAYING… 🔍</span>";
+  setTimeout(function(){
+    sec.busyB=false;
+    if(!player||player.mode!=="security") return;
+    sec.pendingB=makeItems(0.35);
+    sec.pendingB.index=i;
+    screen.innerHTML=xrayBagHTML(sec.pendingB.items);
+    $("secDecisionB").innerHTML=decisionHTML("bag",sec.pendingB);
+    save();
+  },600);
+}
+function secDecide(kind,decision,btn){
+  var pending = kind==="person" ? sec.pendingP : sec.pendingB;
+  if(!pending) return;
+  var hasBad=!!pending.forbidden;
+  var correct = hasBad ? decision==="stop" : decision==="pass";
+  var anchor = kind==="person" ? $("secArch") : $("xrayScreen");
+  if(kind==="person") sec.pendingP=null; else sec.pendingB=null;
+  if(correct){
+    sec.streak++; sec.correct++;
+    var pay=basePay();
+    if(hasBad) pay=pay*2n; /* catching forbidden pays double */
+    if(sec.streak%5===0) pay=pay+basePay()*2n; /* streak bonus */
+    earnAt(pay,anchor);
+    toast(hasBad ? "🛑 STOPPED! "+pending.forbidden.icon+" "+pending.forbidden.name+
+                   " caught! You earned "+fmt(pay)+" 🎉"
+                 : "✅ Clean — let through. You earned "+fmt(pay));
+    if(anchor&&kind==="person") anchor.className="arch ok";
+  }else{
+    sec.streak=0;
+    loseAt(penaltyNow(),anchor);
+    toast(hasBad ? "😱 You let a "+pending.forbidden.icon+" "+pending.forbidden.name+
+                   " through! You lost "+fmt(penaltyNow())+" and your streak!"
+                 : "😖 That was a clean "+(kind==="person"?"passenger":"bag")+
+                   "! You lost "+fmt(penaltyNow())+" and your streak!");
+    if(anchor&&kind==="person") anchor.className="arch beep";
+  }
+  if(kind==="person"){
+    sec.checked++;
+    sec.queue.shift(); sec.queue.push(sec.seq++);
+    sec.maxPatience=secMaxPatience(); sec.patience=sec.maxPatience;
+    setTimeout(function(){
+      if(!player||player.mode!=="security") return;
+      var ap=$("archPerson"); if(ap) ap.innerHTML="";
+      var a=$("secArch"); if(a) a.className="arch";
+      var d=$("secDecisionP"); if(d) d.innerHTML="";
+      drawQueue();
+      var num=$("secPatienceNum"),bar=$("secPatienceBar");
+      if(num) num.textContent=sec.patience;
+      if(bar) bar.style.width="100%";
+    },450);
+  }else{
+    sec.scanned++;
+    sec.bags[pending.index]=sec.seq++;
+    var db=$("secDecisionB"); if(db) db.innerHTML="";
+    var xs=$("xrayScreen");
+    if(xs) xs.innerHTML="<span class='xs-label'>X-RAY SCREEN<br>Tap a bag below 👇</span>";
+    drawBags();
+  }
+  drawSecCounts(); save();
+}
+
+/* ---------- FLIGHT ATTENDANT: serve ALL 24, RIGHT item, before patience runs out ---------- */
+var FOOD=["🍔","🍟","🥪","🍜","🍰","🥤","🧃","☕","🍎","🍪","🍕","🍦"];
+var FOOD_NAMES={"🍔":"Burger","🍟":"Fries","🥪":"Sandwich","🍜":"Noodles","🍰":"Cake","🥤":"Soda",
+ "🧃":"Juice","☕":"Coffee","🍎":"Apple","🍪":"Cookie","🍕":"Pizza","🍦":"Ice cream"};
+function defaultAtt(){ return {round:1,activeRow:0,pax:[],busy:false,selected:null,streak:0}; }
+var att=defaultAtt();
+function attPatienceBase(){ return Math.max(35, 75-att.round*6); }
+function attNewRound(){
+  att.pax=[]; att.activeRow=0; att.selected=null;
+  for(var i=0;i<24;i++){
+    var pat=attPatienceBase()+Math.floor(Math.random()*16)-5;
+    att.pax.push({want:FOOD[Math.floor(Math.random()*FOOD.length)],served:false,
+      seed:Math.floor(Math.random()*997),patience:pat,maxPatience:pat,angry:false});
+  }
+}
+function attServedCount(){ return att.pax.filter(function(p){return p.served;}).length; }
+function renderAttendant(){
+  if(att.pax.length&&attServedCount()>=24){ att.round++; attNewRound(); save(); }
+  if(!att.pax.length) attNewRound();
+  drawCabin();
+  addSceneTimer(setInterval(attTick,1000));
+}
+function attTick(){
+  if(!player||player.mode!=="attendant"||!att.pax.length) return;
+  var changed=false;
+  for(var c=0;c<6;c++){
+    var idx=att.activeRow*6+c, p=att.pax[idx];
+    if(p.served||p.angry) continue;
+    p.patience--; changed=true;
+    if(p.patience<=0){
+      p.patience=0; p.angry=true; att.streak=0;
+      toast("😠 A passenger waited too long — no tip, streak broken! Serve them the right item!");
+      var bub=document.querySelector("#seat-"+idx+" .bubble");
+      if(bub) bub.textContent="😠"+p.want;
+      save();
+    }
+    var bar=$("patience-"+idx);
+    if(bar){
+      bar.style.width=Math.round(p.patience/p.maxPatience*100)+"%";
+      bar.style.background=p.patience<12?"#e63946":p.patience<28?"#ffb020":"#0a9d58";
+    }
+  }
+  if(changed&&attServedCount()%6===0) save();
+}
+function trolleyHTML(){
+  return "<div class='trolley' id='trolley'><div class='trolley-top'>🍔🥤</div>"+
+   "<div class='trolley-body'>🍰🧃<br>☕🍪</div><div class='trolley-wheels'>● ●</div></div>";
+}
+function drawCabin(){
+  var served=attServedCount();
+  var sel = att.selected!=null ? att.pax[att.selected] : null;
+  var html="<div class='cab-scene'>"+
+   "<div class='cab-progress'>✈️ <b>"+escapeHtml(AIRLINES[selectedAirline()][0])+"</b> cabin<br>🍽️ <b>Served "+served+"/24 passengers</b> · Flight round "+att.round+
+   " · 🔥 Streak "+att.streak+
+   "<div class='bar'><i style='width:"+Math.round(served/24*100)+"%'></i></div></div>"+
+   "<div class='cab-ceiling'><span class='cab-light'></span><span class='cab-light'></span><span class='cab-light'></span></div>"+
+   "<div class='cab-bins'><div class='cab-bin'></div><div class='cab-bin'></div></div>"+
+   "<div class='cab-rows'>";
+  for(var r=0;r<4;r++){
+    html+="<div class='cab-row"+(r===att.activeRow?" active":"")+"'>";
+    for(var c=0;c<6;c++){
+      if(c===3) html+="<div class='cab-aisle'>"+(r===att.activeRow?trolleyHTML():"")+"</div>";
+      var idx=r*6+c, p=att.pax[idx];
+      html+="<div class='seat-unit"+(r!==att.activeRow&&!p.served?" waiting":"")+
+       (att.selected===idx?" selected":"")+"' id='seat-"+idx+"'>"+
+       "<div class='bubble'>"+(p.served?"😋":p.angry?"😠"+p.want:p.want)+"</div>"+
+       "<div class='seatback'><div class='headrest'></div><div class='pax-head'>"+headSVG(p.seed)+"</div>"+
+       "<div class='tray'>"+(p.served?p.want:"")+"</div>"+
+       "<div class='pax-patience'><i id='patience-"+idx+"' style='width:"+
+       (p.served?100:Math.round(p.patience/p.maxPatience*100))+"%'></i></div></div>"+
+       "<button type='button' class='serve' data-act='serve' data-i='"+idx+"' aria-label='Passenger row "+(r+1)+
+       " seat "+(c+1)+(p.served?", already served":", wants "+FOOD_NAMES[p.want])+"'></button></div>";
+    }
+    html+="</div>";
+  }
+  html+="</div>"+
+   "<div class='food-menu'><h3>🛒 Trolley menu — tap the RIGHT food or drink</h3>"+
+   "<div id='attSelInfo'>"+(sel&&!sel.served
+      ? "Selected passenger wants: <b>"+sel.want+" "+FOOD_NAMES[sel.want]+"</b> — tap exactly that below! 👇"
+      : "1️⃣ Tap a passenger in the glowing row. 2️⃣ Tap the exact food/drink in their bubble. Wrong item = $0 pay!")+"</div>"+
+   "<div class='food-grid'>"+
+   FOOD.map(function(f){
+     return "<button type='button' class='food-btn' data-act='food' data-food='"+f+
+       "' aria-label='"+FOOD_NAMES[f]+"'>"+f+"</button>";
+   }).join("")+"</div></div>"+
+   "<p class='scene-hint'>Serve ALL 24 passengers — not only one! Right item fast = "+fmt(earnNow())+
+   " + tip. Wrong item or too slow = no tip, streak broken. Passengers get impatient faster every round! 😈</p></div>";
+  $("sceneBody").innerHTML=html;
+}
+function selectPassenger(btn){
+  if(att.busy) return;
+  var idx=+btn.getAttribute("data-i"), row=Math.floor(idx/6), p=att.pax[idx];
+  if(p.served){ toast("😋 Already served — yummy!"); return; }
+  if(row!==att.activeRow){ toast("🛒 The trolley is at row "+(att.activeRow+1)+" — serve that row first!"); return; }
+  att.selected=idx; save(); drawCabin();
+  toast("Passenger wants "+p.want+" "+FOOD_NAMES[p.want]+" — tap it on the trolley menu!");
+}
+function chooseFood(food){
+  if(att.busy) return;
+  if(att.selected==null){ toast("👆 Tap a passenger in the glowing row first!"); return; }
+  var idx=att.selected, p=att.pax[idx];
+  if(p.served){ att.selected=null; drawCabin(); return; }
+  if(food!==p.want){
+    att.streak=0;
+    p.patience=Math.max(0,p.patience-12);
+    if(p.patience<=0) p.angry=true;
+    toast("❌ Wrong! They wanted "+p.want+" "+FOOD_NAMES[p.want]+", not "+food+" "+
+          FOOD_NAMES[food]+". Pay: $0. Streak broken!");
+    var seatEl=$("seat-"+idx);
+    if(seatEl){ seatEl.classList.remove("shake-hard2"); void seatEl.offsetWidth; seatEl.classList.add("shake-hard2"); }
+    save(); drawCabin();
+    return;
+  }
+  att.busy=true;
+  var seat=$("seat-"+idx), trolley=$("trolley");
+  flyItem(p.want,trolley,seat,function(){
+    p.served=true; att.selected=null; att.streak++;
+    var tip = p.angry ? 0n : basePay()*BigInt(Math.round(p.patience/p.maxPatience*100))/100n;
+    var pay = earnNow()+tip;
+    if(att.streak%6===0) pay+=basePay()*2n;
+    earnAt(pay,seat);
+    toast("😋 "+p.want+" "+FOOD_NAMES[p.want]+" served! +"+fmt(pay)+
+          (p.angry?" (no tip — too slow!)":tip>0n?" (includes "+fmt(tip)+" tip)":""));
+    att.busy=false;
+    if(attServedCount()>=24){
+      drawCabin(); save();
+      toast("🎉 ALL 24 passengers served! New flight coming…");
+      setTimeout(function(){
+        if(player&&player.mode==="attendant"){ att.round++; attNewRound(); drawCabin(); save(); }
+      },1900);
+      return;
+    }
+    var rowDone=att.pax.slice(att.activeRow*6,att.activeRow*6+6)
+      .every(function(q){return q.served;});
+    if(rowDone){ att.activeRow++; toast("✓ Row done! Trolley rolls to row "+(att.activeRow+1)+" 🛒"); }
+    drawCabin(); save();
+  });
+}
+function flyItem(item,fromEl,toEl,done){
+  var box=$("sceneBox"), d=document.createElement("div");
+  d.className="fly-item"; d.textContent=item;
+  var b=box.getBoundingClientRect(), f=fromEl.getBoundingClientRect(), t=toEl.getBoundingClientRect();
+  d.style.left=(f.left-b.left+f.width/2-17)+"px";
+  d.style.top=(f.top-b.top-8)+"px";
+  box.appendChild(d);
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    d.style.transform="translate("+(t.left-f.left+t.width/2-f.width/2)+"px,"+(t.top-f.top+34)+"px) scale(1.3)";
+  });});
+  setTimeout(function(){ d.remove(); done(); },530);
+}
+
+/* ---------- PILOT: big yoke wheel, ALL the buttons, 5-min to 1-hour flights ---------- */
+function defaultPilot(){
+  return {stage:"route",route:null,startedAt:null,durationMs:0,
+    speed:0,alt:0,heading:90,bank:0,pitch:0,yokeX:0,yokeY:0,throttle:0,
+    engine:false,flaps:0,gear:true,brakes:true,autopilot:false,lights:false,
+    seatbelt:false,reverse:false,clearance:false,landingClearance:false,
+    rings:[],ringsDone:0,wind:0,gustUntil:0,gustStrength:0,nextGustAt:9000,
+    msg:"",atc:"",targetAlt:0,targetHeading:90,holdMs:0,warnAt:0,vs:0,
+    lightsEvent:null,nextLightsAt:0,lightsStreak:0,
+    altEvent:null,nextAltAt:0,
+    question:null,nextQuestionAt:0,questionsRight:0,lastQuestion:-1,
+    crash:null,dangerWarnAt:0,flownMs:0,
+    faults:{},touchdown:null,result:null,saveTick:0};
+}
+var pilot=defaultPilot();
+var yokeHeld={left:false,right:false,push:false,pull:false};
+var yokeDrag=null;
+var throttleDrag=false;
+function setThrottleFromEvent(e){
+  var lev=$("throttleLever"); if(!lev) return;
+  var r=lev.getBoundingClientRect();
+  var pct=(r.bottom-12-e.clientY)/Math.max(1,r.height-24);
+  pilot.throttle=Math.round(Math.max(0,Math.min(1,pct))*100);
+  pilotUI();
+}
+function revivePilot(saved){
+  var p=defaultPilot();
+  if(!saved||typeof saved!=="object") return p;
+  Object.keys(p).forEach(function(k){ if(saved[k]!==undefined) p[k]=saved[k]; });
+  if(p.stage==="done"||p.stage==="route"||p.route==null) return defaultPilot();
+  if(p.stage==="flying"&&p.startedAt&&Date.now()-p.startedAt>=p.durationMs){
+    p.stage="landing";
+    p.msg="⏰ Flight time finished while you were away — time to land! 🛬";
+  }
+  p.yokeX=0; p.yokeY=0;
+  /* lights orders + questions keep their schedule across saves; a deadline
+     that passed while away is extended, never an unfair penalty */
+  var el=p.startedAt?Math.max(0,Date.now()-p.startedAt):0;
+  if(!p.nextLightsAt) p.nextLightsAt=el+30000;
+  if(!p.nextQuestionAt) p.nextQuestionAt=el+55000;
+  if(!p.nextAltAt) p.nextAltAt=el+75000;
+  if(p.altEvent&&p.altEvent.deadlineMs<el) p.altEvent.deadlineMs=el+45000;
+  if(p.lightsEvent&&p.lightsEvent.deadlineMs<el) p.lightsEvent.deadlineMs=el+20000;
+  if(p.question&&p.question.deadlineMs<el) p.question.deadlineMs=el+30000;
+  return p;
+}
+function syncFlightSave(){
+  if(!player) return;
+  if(pilot&&(pilot.stage==="ground"||pilot.stage==="flying"||
+             pilot.stage==="landing"||pilot.stage==="rollout")){
+    var copy={}; Object.keys(pilot).forEach(function(k){copy[k]=pilot[k];});
+    player.flight=copy;
+  }else player.flight=null;
+}
+function pilotRoute(){ return pilot.route==null?null:ROUTES[pilot.route]; }
+function altFeet(){ return Math.round(pilot.alt*3.28084); }
+function fmtFeet(ft){ return Math.round(ft).toLocaleString("en-US")+" feet"; }
+function pilotElapsed(){
+  if(!pilot.startedAt) return 0;
+  /* real clock, with tick-accumulated time as a floor so the flight
+     timer, rings, lights orders and questions always keep moving */
+  return Math.max(0,Date.now()-pilot.startedAt,pilot.flownMs||0);
+}
+function ringCountFor(mins){ return mins<=5?3:mins<=10?4:mins<=15?5:mins<=25?7:mins<=40?9:mins<=50?11:12; }
+function makeRings(route){
+  var n=ringCountFor(route.mins), dur=route.mins*60000, rings=[];
+  for(var i=0;i<n;i++){
+    var at = i===0 ? 12000 : Math.round(dur*(0.14+0.68*(i/(n-1||1))));
+    var offH=(Math.random()<0.5?-1:1)*(16+Math.round(Math.random()*20));
+    var offA=(Math.random()<0.5?-1:1)*(700+Math.round(Math.random()*1100));
+    rings.push({atMs:at,offH:offH,offA:offA,done:false,missed:false,active:false,
+                targetHeading:null,targetAlt:null});
+  }
+  return rings;
+}
+function activeRing(){
+  for(var i=0;i<pilot.rings.length;i++)
+    if(!pilot.rings[i].done&&!pilot.rings[i].missed) return pilot.rings[i];
+  return null;
+}
+/* the cockpit itself, shown straight away: overhead switches, big
+   windows with pillars, the plane's nose + wings + engines through the
+   glass, dashboard glareshield, gauges, yoke and throttle beside it */
+function cockpitFrameHTML(label){
+  return "<div class='cockpit-overhead'><span>👨‍✈️ COCKPIT</span>"+
+   "<span class='switches'><i style='background:#e63946'></i><i style='background:#ffb020'></i>"+
+   "<i style='background:#0a9d58'></i><i style='background:#00c8ff'></i><i style='background:#ffd23f'></i>"+
+   "<i style='background:#0a9d58'></i><i style='background:#e63946'></i></span></div>";
+}
+function planeNoseSVG(airlineLabel){
+  return "<svg class='plane-nose' viewBox='0 0 640 200' aria-hidden='true'>"+
+   "<polygon points='318,146 26,88 10,116 300,186' fill='#d7e1ec' stroke='#7f97ad' stroke-width='4'/>"+
+   "<polygon points='322,146 614,88 630,116 340,186' fill='#d7e1ec' stroke='#7f97ad' stroke-width='4'/>"+
+   "<polygon points='26,88 44,52 58,54 44,96' fill='#e63946'/>"+
+   "<polygon points='614,88 596,52 582,54 596,96' fill='#e63946'/>"+
+   "<ellipse cx='152' cy='140' rx='36' ry='25' fill='#aebfd2' stroke='#5b7a99' stroke-width='4'/>"+
+   "<ellipse cx='152' cy='140' rx='19' ry='14' fill='#20262e'/>"+
+   "<ellipse cx='488' cy='140' rx='36' ry='25' fill='#aebfd2' stroke='#5b7a99' stroke-width='4'/>"+
+   "<ellipse cx='488' cy='140' rx='19' ry='14' fill='#20262e'/>"+
+   "<path d='M232,200 C238,122 274,72 320,68 C366,72 402,122 408,200 Z' fill='#f4f8fc' stroke='#7f97ad' stroke-width='4'/>"+
+   "<path d='M276,102 Q320,80 364,102 L357,122 Q320,104 283,122 Z' fill='#173a5e'/>"+
+   "<path d='M252,200 C258,158 270,132 288,118 L300,130 C284,146 276,170 272,200 Z' fill='#0b6fd6'/>"+
+   "<path d='M388,200 C382,158 370,132 352,118 L340,130 C356,146 364,170 368,200 Z' fill='#e63946'/>"+
+   "<text x='320' y='166' text-anchor='middle' font-size='19' font-weight='900' fill='#0b2a4a'>✈ "+
+   escapeHtml(airlineLabel)+"</text></svg>";
+}
+function cockpitPreviewHTML(){
+  return cockpitFrameHTML()+
+   "<div class='windshield preview-windshield'><div class='sun'></div>"+
+   "<div class='preview-cloud' style='top:44px;left:14%;width:64px;height:21px'></div>"+
+   "<div class='preview-cloud' style='top:66px;right:12%;width:78px;height:25px'></div>"+
+   "<div class='preview-cloud' style='top:22px;right:36%;width:52px;height:17px'></div>"+
+   planeNoseSVG(AIRLINES[selectedAirline()][0])+
+   "<div class='cockpit-label'>👨‍✈️ YOU ARE IN THE COCKPIT!</div>"+
+   "<div class='plane-chip'>✈️ your plane's nose + wings · sky outside ☁️</div>"+
+   "<div class='pillar-side pillar-left'></div><div class='pillar-side pillar-right'></div>"+
+   "<div class='pillar'></div>"+
+   "<div class='glareshield'><i style='background:#0a9d58'></i><i style='background:#ffb020'></i>"+
+   "<i style='background:#e63946'></i><i style='background:#00c8ff'></i><i style='background:#0a9d58'></i></div></div>"+
+   "<div class='dash-strip'>"+
+   "<div class='dash-item'><span class='dash-gauge' style='display:block;margin:0 auto'></span>SPEED gauge</div>"+
+   "<div class='dash-item'><span class='dash-big'>🛞</span>YOKE wheel<br>steer the plane</div>"+
+   "<div class='dash-item'><span class='dash-big'>🎚️</span>THROTTLE<br>beside the yoke = speed</div>"+
+   "<div class='dash-item'><span class='dash-gauge' style='display:block;margin:0 auto'></span>ALTITUDE feet</div>"+
+   "</div>";
+}
+function renderPilot(){
+  if(pilot.stage==="route"){
+    var cards=ROUTES.map(function(r,i){
+      return "<button type='button' class='route-card' data-act='pilot-route' data-i='"+i+"'>"+
+       "<span class='rt'>✈️ "+escapeHtml(AIRLINES[selectedAirline()][0])+" · "+r.from+" → "+r.to+"</span><br>"+
+       "⏱️ Flight time: <b>"+r.mins+" minutes</b> ("+fmtClock(r.mins*60000)+") — real time!<br>"+
+       "⭕ "+ringCountFor(r.mins)+" golden rings to steer through<br>"+
+       "<span class='rpay'>💰 Landing pay: about "+fmt(routePay(r))+" + ring bonuses</span></button>";
+    }).join("");
+    $("sceneBody").innerHTML="<div class='cockpit'>"+cockpitPreviewHTML()+
+     "<div class='pilot-msg'>👨‍✈️ You are sitting in the COCKPIT — choose your route, Captain!</div>"+
+     "<p class='scene-hint' style='color:#eaf5ff'>⭐ Top flights: <b>"+escapeHtml(AIRLINES[selectedAirline()][0])+
+     "</b> — auto airline, no need to choose underneath. Press another airline card below to change. Flight times are <b>5 minutes to 1 hour</b> of real time — "+
+     "not 30 seconds! Longer flight = more pay. You steer with the big yoke wheel: "+
+     "◀ left ▶ right, push forward/down = nose down, pull back = nose up. Beside the yoke is the 🎚️ THROTTLE — drag it up to go faster, down to go slower. "+
+     "You sit INSIDE THE COCKPIT: big windows with the plane's nose and wings and the sky outside, dashboard gauges and screens in front of you, yoke and throttle beside it! Sometimes ATC orders 💡 LIGHTS ON/OFF and asks ❓ questions. "+
+     "Keep diving into the ground and you CRASH like real life! 💥</p>"+
+     "<div class='route-grid'>"+cards+"</div></div>";
+    return;
+  }
+  var r=pilotRoute();
+  var lights=["#0a9d58","#ffb020","#e63946","#00c8ff","#0a9d58","#ffb020","#00c8ff","#e63946","#0a9d58"]
+    .map(function(c){return "<i style='background:"+c+"'></i>";}).join("");
+  var btns=[
+    ["engine","🔌 ENGINE"],["flaps-down","🪽 FLAPS −"],["flaps-up","🪽 FLAPS +"],
+    ["gear","🛞 LANDING GEAR"],["brakes","🛑 BRAKES"],["autopilot","🤖 AUTOPILOT"],
+    ["lights","💡 LIGHTS ON/OFF"],["seatbelt","💺 SEATBELT SIGN"],["radio","📻 RADIO / ATC"],
+    ["reverse","⏪ REVERSE THRUST"]
+  ].map(function(b){
+    return "<button type='button' class='cockpit-btn' id='btn-"+b[0]+
+     "' data-act='pilot-btn' data-btn='"+b[0]+"'>"+b[1]+"<span class='st' id='st-"+b[0]+"'></span></button>";
+  }).join("");
+  $("sceneBody").innerHTML=
+  "<div class='cockpit' id='cockpitBox'>"+cockpitFrameHTML()+
+   "<div class='windshield' id='windshield'><div class='sky-world' id='skyWorld'>"+
+     "<div class='sun'></div><div class='ground' id='groundEl'></div><div class='runway-view' id='runwayView'></div>"+
+     "<div id='cloudLayer'></div><div id='ringLayer'></div>"+
+   "</div><div class='speed-streaks' id='speedStreaks'></div>"+
+   /* THE PLANE ITSELF: nose + wings + engines, banking with the yoke */
+   "<svg class='plane-nose' id='planeNose' viewBox='0 0 640 200' aria-hidden='true'>"+
+    "<polygon class='beam' points='66,104 0,190 150,190' fill='rgba(255,240,150,.55)'/>"+
+    "<polygon class='beam' points='574,104 490,190 640,190' fill='rgba(255,240,150,.55)'/>"+
+    "<polygon points='318,146 26,88 10,116 300,186' fill='#d7e1ec' stroke='#7f97ad' stroke-width='4'/>"+
+    "<polygon points='322,146 614,88 630,116 340,186' fill='#d7e1ec' stroke='#7f97ad' stroke-width='4'/>"+
+    "<polygon points='26,88 44,52 58,54 44,96' fill='#e63946'/>"+
+    "<polygon points='614,88 596,52 582,54 596,96' fill='#e63946'/>"+
+    "<ellipse cx='152' cy='140' rx='36' ry='25' fill='#aebfd2' stroke='#5b7a99' stroke-width='4'/>"+
+    "<ellipse cx='152' cy='140' rx='19' ry='14' fill='#20262e'/>"+
+    "<ellipse cx='488' cy='140' rx='36' ry='25' fill='#aebfd2' stroke='#5b7a99' stroke-width='4'/>"+
+    "<ellipse cx='488' cy='140' rx='19' ry='14' fill='#20262e'/>"+
+    "<path d='M232,200 C238,122 274,72 320,68 C366,72 402,122 408,200 Z' fill='#f4f8fc' stroke='#7f97ad' stroke-width='4'/>"+
+    "<path d='M276,102 Q320,80 364,102 L357,122 Q320,104 283,122 Z' fill='#173a5e'/>"+
+    "<path d='M252,200 C258,158 270,132 288,118 L300,130 C284,146 276,170 272,200 Z' fill='#0b6fd6'/>"+
+    "<path d='M388,200 C382,158 370,132 352,118 L340,130 C356,146 364,170 368,200 Z' fill='#e63946'/>"+
+    "<text id='planeAirlineLabel' x='320' y='166' text-anchor='middle' font-size='19' font-weight='900' fill='#0b2a4a'></text>"+
+    "<circle class='lamp' cx='66' cy='104' r='10' fill='#8fa3b5' stroke='#0d1013' stroke-width='3'/>"+
+    "<circle class='lamp' cx='574' cy='104' r='10' fill='#8fa3b5' stroke='#0d1013' stroke-width='3'/>"+
+   "</svg>"+
+   "<div class='lights-overlay' id='lightsOverlay'></div>"+
+   "<div class='sign-overlay' id='signOverlay'>💺 SEATBELT</div>"+
+   "<div class='cockpit-label'>👨‍✈️ INSIDE THE COCKPIT</div>"+
+   "<div class='plane-chip'>✈️ your plane's nose + wings · sky outside ☁️</div>"+
+   "<div class='pillar-side pillar-left'></div><div class='pillar-side pillar-right'></div>"+
+   "<div class='pillar'></div>"+
+   "<div class='glareshield'><i style='background:#0a9d58'></i><i style='background:#ffb020'></i>"+
+   "<i style='background:#e63946'></i><i style='background:#00c8ff'></i><i style='background:#0a9d58'></i></div>"+
+   "<div class='crash-overlay' id='crashOverlay'><div class='smoke'>💨💨💨</div>"+
+   "<div class='fire'>🔥✈️🔥</div><div class='crashed-word'>💥 CRASHED!</div></div></div>"+
+   "<div class='alt-feet' id='altFeet'>✈️ Altitude: 0 feet</div>"+
+   "<div class='crash-warn' id='crashWarn'>⚠️ PULL UP! PULL UP! ⚠️</div>"+
+   "<div class='event-banner lights-banner' id='lightsBanner'></div>"+
+   "<div class='event-banner alt-banner' id='altBanner'></div>"+
+   "<div class='event-banner question-banner' id='questionBox'></div>"+
+   "<div class='flight-timer' id='flightTimer'></div>"+
+   "<div class='pilot-msg' id='pilotMsg'></div>"+
+   "<div class='wind-line' id='windLine'></div>"+
+   "<div class='atc-line' id='atcLine'></div>"+
+   "<div id='resultBox'></div>"+
+   "<div class='panel'><div class='dashboard-title'>🎛️ COCKPIT DASHBOARD — gauges, screens, yoke + throttle</div>"+
+    "<div class='panel-lights'>"+lights+"</div>"+
+    "<div class='gauges'>"+gaugeHTML("speed","SPEED")+
+     "<div class='gauge'><div class='attitude'><div class='horizon' id='horizon'></div>"+
+     "<div class='plane-mark'>✈</div></div><div class='gauge-label'>SKY / GROUND</div>"+
+     "<div class='gauge-val' id='val-bank'></div></div>"+
+     gaugeHTML("alt","ALTITUDE")+"</div>"+
+    "<div class='screens'><div class='screen' id='screen1'></div><div class='screen' id='screen2'></div></div>"+
+    /* the big yoke wheel, direction buttons, and the THROTTLE lever
+       right BESIDE the yoke — drag it up = faster, down = slower */
+    "<div class='yoke-area'>"+
+     "<button type='button' class='yoke-dir wide' data-yoke='pull'>⬇ PULL UP<br><small>pull yoke back · nose UP</small></button>"+
+     "<div class='yoke-side'>"+
+      "<button type='button' class='yoke-dir' data-yoke='left'>◀<br>LEFT<br><small>turn left</small></button>"+
+      "<button type='button' class='yoke-dir' data-yoke='right'>RIGHT<br>▶<br><small>turn right</small></button>"+
+     "</div>"+
+     "<div><div id='yokeWheel' role='slider' aria-label='Yoke steering wheel. Drag left, right, up or down.'>"+
+      "<svg viewBox='0 0 220 220' width='100%' height='100%' aria-hidden='true'>"+
+      "<rect x='98' y='118' width='24' height='86' rx='10' fill='#39424d'/>"+
+      "<circle cx='110' cy='104' r='86' fill='none' stroke='#0d1013' stroke-width='26'/>"+
+      "<circle cx='110' cy='104' r='86' fill='none' stroke='#232a32' stroke-width='14'/>"+
+      "<rect x='30' y='94' width='160' height='20' rx='10' fill='#0d1013'/>"+
+      "<rect x='100' y='30' width='20' height='148' rx='10' fill='#0d1013'/>"+
+      "<circle cx='110' cy='104' r='27' fill='#171b20' stroke='#39424d' stroke-width='5'/>"+
+      "<circle cx='110' cy='104' r='11' fill='#e63946'/>"+
+      "<circle cx='52' cy='62' r='8' fill='#ffb020'/><circle cx='168' cy='62' r='8' fill='#0a9d58'/>"+
+      "<circle cx='52' cy='146' r='8' fill='#00c8ff'/><circle cx='168' cy='146' r='8' fill='#ff7ab6'/>"+
+      "<text x='110' y='108' text-anchor='middle' font-size='13' font-weight='900' fill='#fff'>YOKE</text></svg>"+
+     "</div><div class='yoke-caption' id='yokeReadout'>🛞 Drag the yoke wheel!<br>◀ ▶ turn · drag up = push down · drag down = pull up</div></div>"+
+     /* THROTTLE beside the yoke */
+     "<div class='throttle-col'><div class='throttle-title'>🎚️<br>THROTTLE<br>SPEED</div>"+
+      "<div class='throttle-fast'>▲ FAST</div>"+
+      "<div id='throttleLever' role='slider' tabindex='0' aria-label='Throttle speed control beside the yoke. Drag up for faster, drag down for slower.' aria-valuemin='0' aria-valuemax='100' aria-valuenow='0'>"+
+       "<div class='thr-slot'></div><div id='thrFillV'></div><div id='thrHandle'>✈️</div></div>"+
+      "<div class='throttle-slow'>▼ SLOW</div>"+
+      "<div id='thrVal'></div>"+
+      "<div class='thr-mini'>"+
+       "<button type='button' data-act='pilot-btn' data-btn='throttle-down' aria-label='Throttle slower'>−</button>"+
+       "<button type='button' data-act='pilot-btn' data-btn='throttle-up' aria-label='Throttle faster'>+</button>"+
+      "</div>"+
+      "<div style='font-weight:800;font-size:12.5px;line-height:1.35;margin-top:6px'>Drag UP = faster<br>Drag DOWN = slower</div>"+
+     "</div>"+
+     "<button type='button' class='yoke-dir wide' data-yoke='push'>⬆ PUSH DOWN<br><small>push yoke forward · nose DOWN — careful, diving into the ground CRASHES! 💥</small></button>"+
+    "</div>"+
+    "<div class='cockpit-btns'>"+btns+"</div>"+
+   "</div>"+
+   "<p class='scene-hint' style='color:#eaf5ff'>Airline: <b>"+escapeHtml(AIRLINES[pilot.airline==null?selectedAirline():pilot.airline][0])+"</b> · Route: <b>"+r.from+" → "+r.to+"</b> · flight time <b>"+
+   r.mins+" minutes</b>. All the buttons really work — engine, flaps, gear, brakes, autopilot, lights, "+
+   "seatbelt sign, radio and reverse thrust. The 🎚️ THROTTLE beside the yoke controls your speed — drag it up for faster, down for slower. "+
+   "Your altitude is in FEET — real planes cruise at 30,000–40,000 feet. Sometimes ATC tells you to climb or descend to a number of feet, turn the 💡 LIGHTS ON or OFF, and sometimes a ❓ question pops up — do it for a bonus! "+
+   "Wind gusts will push you — steer back with the yoke! 💨 And do NOT keep diving down: you will CRASH like real life! 💥</p>"+
+  "</div>";
+  drawClouds();
+  pilotUI();
+  addSceneTimer(setInterval(pilotTick,200));
+}
+function gaugeHTML(id,label){
+  return "<div class='gauge'><div class='gauge-face'><div class='needle' id='needle-"+id+"'></div>"+
+   "<div class='gauge-hub'></div></div><div class='gauge-label'>"+label+"</div>"+
+   "<div class='gauge-val' id='val-"+id+"'></div></div>";
+}
+function cloudHTML(n){
+  var html="";
+  for(var i=0;i<n;i++){
+    var w=38+Math.random()*52, x=-0.1+Math.random()*1.1;
+    html+="<div class='cloudpuff' data-x='"+x+"' data-v='"+(0.7+Math.random()*0.6)+
+      "' style='top:"+(4+Math.random()*42)+"%;width:"+w+"px;height:"+(w*0.36)+
+      "px;transform:translateX("+(x*100)+"vw)'></div>";
+  }
+  return html;
+}
+function drawClouds(){
+  var layer=$("cloudLayer"); if(!layer) return;
+  layer.innerHTML=cloudHTML(8);
+  startSkyLoop();
+}
+/* clouds stream past at a speed set by how fast the plane is really going */
+var skyLoopOn=false, skyLast=0;
+function startSkyLoop(){
+  if(skyLoopOn) return;
+  skyLoopOn=true; skyLast=performance.now();
+  requestAnimationFrame(skyFrame);
+}
+function paxSpeed(){
+  if(!player||!player.paxFlight) return 0;
+  var f=player.paxFlight, el=Date.now()-f.startedAt, left=f.durationMs-el;
+  var ramp=Math.min(1,el/25000,Math.max(0,left/25000));
+  return 180+570*Math.max(0,ramp);
+}
+function skyFrame(now){
+  var dt=Math.min(0.05,(now-skyLast)/1000); skyLast=now;
+  var any=false;
+  [["cloudLayer",pilot?pilot.speed:0],["fvClouds",paxSpeed()]].forEach(function(pair){
+    var layer=$(pair[0]); if(!layer) return;
+    any=true;
+    var speed=pair[1], width=layer.clientWidth||300;
+    layer.querySelectorAll(".cloudpuff").forEach(function(c){
+      var x=parseFloat(c.getAttribute("data-x"))||0;
+      x-=(speed/900)*0.38*dt*(parseFloat(c.getAttribute("data-v"))||1);
+      if(x<-0.3){ x=1.05+Math.random()*0.15; c.style.top=(4+Math.random()*42)+"%"; }
+      c.setAttribute("data-x",x);
+      c.style.transform="translateX("+(x*width)+"px)";
+    });
+  });
+  var fg=$("fvGround");
+  if(fg){ fg.style.backgroundPosition=((parseFloat(fg.getAttribute("data-off"))||0)-paxSpeed()*dt*0.55)+"px 0";
+    fg.setAttribute("data-off",parseFloat(fg.style.backgroundPosition)||0); }
+  if(any) requestAnimationFrame(skyFrame); else skyLoopOn=false;
+}
+function compass(h){
+  var pts=["NORTH","NORTH-EAST","EAST","SOUTH-EAST","SOUTH","SOUTH-WEST","WEST","NORTH-WEST"];
+  return pts[Math.round(((h%360)+360)%360/45)%8];
+}
+function pilotGuidance(){
+  if(pilot.stage==="ground"){
+    if(!pilot.engine) return "1️⃣ Press 🔌 ENGINE to start the engines!";
+    if(!pilot.seatbelt) return "2️⃣ Turn on the 💺 SEATBELT SIGN!";
+    if(pilot.flaps<1) return "3️⃣ Press 🪽 FLAPS + (takeoff needs flaps)!";
+    if(!pilot.clearance) return "4️⃣ Press 📻 RADIO to ask ATC for takeoff clearance!";
+    if(pilot.brakes) return "5️⃣ Release the 🛑 BRAKES!";
+    if(pilot.speed<250) return "6️⃣ Drag the 🎚️ THROTTLE beside the yoke UP to full speed — need 280 km/h! 🛫";
+    return "280 km/h — PULL UP on the yoke to take off! ✈️";
+  }
+  if(pilot.stage==="flying"){
+    var ring=activeRing();
+    if(ring&&ring.active) return "⭕ Steer the ✈️ into the golden ring with the yoke!";
+    if(pilot.gear) return "🛞 Gear UP now — press LANDING GEAR!";
+    return "☁️ Flying at "+fmtFeet(altFeet())+"! Steer with the yoke. Rings are coming…";
+  }
+  if(pilot.stage==="landing"){
+    if(!pilot.landingClearance) return "⏰ Flight time done! Press 📻 RADIO for landing clearance!";
+    if(!pilot.gear) return "🛞 GEAR DOWN for landing — press LANDING GEAR!";
+    if(pilot.flaps<2) return "🪽 FLAPS + more for landing (need flaps 2 or 3)!";
+    if(pilot.autopilot) return "🤖 Autopilot OFF — you must land it yourself!";
+    if(pilot.speed>300) return "🐌 Too fast to land! Drag the 🎚️ THROTTLE DOWN (need under 300 km/h)";
+    return "🛬 PUSH DOWN gently to descend — "+fmtFeet(altFeet())+" to go — and touch down softly!";
+  }
+  if(pilot.stage==="rollout") return "🛬 Touchdown! Press 🛑 BRAKES and ⏪ REVERSE THRUST to stop!";
+  if(pilot.stage==="crashed") return "💥 CRASHED! Press RESTART to fly again.";
+  if(pilot.stage==="done") return "🎉 Flight finished, Captain!";
+  return "";
+}
+function pilotUI(){
+  var sn=$("needle-speed"); if(!sn) return;
+  var r=pilotRoute(), elapsed=pilotElapsed();
+  var left=Math.max(0,pilot.durationMs-elapsed);
+  sn.style.transform="rotate("+(-120+Math.min(900,pilot.speed)/900*240)+"deg)";
+  $("needle-alt").style.transform="rotate("+(-120+pilot.alt/12000*240)+"deg)";
+  $("val-speed").textContent=Math.round(pilot.speed)+" km/h";
+  $("val-alt").textContent=fmtFeet(altFeet());
+  $("val-bank").textContent=(pilot.bank<-3?"◀ banking left":pilot.bank>3?"banking right ▶":"level")+
+    (pilot.pitch>3?" · nose up":pilot.pitch<-3?" · nose down":"");
+  var hdg=Math.round(((pilot.heading%360)+360)%360);
+  $("screen1").innerHTML="SPD "+Math.round(pilot.speed)+" km/h<br>ALT "+
+    fmtFeet(altFeet())+"<br>HDG "+hdg+"° "+compass(pilot.heading);
+  var chk=function(done,label){ return (done?"✓ ":"○ ")+label; };
+  $("screen2").innerHTML=
+    chk(pilot.engine,"Engine")+" · "+chk(pilot.seatbelt,"Seatbelt")+"<br>"+
+    chk(pilot.flaps>=1,"Flaps "+pilot.flaps+"/3")+" · "+chk(pilot.stage!=="ground"?!pilot.gear||pilot.stage==="landing"||pilot.stage==="rollout":pilot.gear,"Gear "+(pilot.gear?"DOWN":"UP"))+"<br>"+
+    chk(pilot.clearance,"Takeoff clearance")+"<br>"+
+    chk(pilot.ringsDone>=pilot.rings.length&&pilot.rings.length>0,"Rings "+pilot.ringsDone+"/"+pilot.rings.length)+
+    (pilot.autopilot?"<br>🤖 AUTOPILOT ON":"");
+  /* timer */
+  var ft=$("flightTimer");
+  if(pilot.stage==="ground"){
+    ft.innerHTML="✈️ "+escapeHtml(AIRLINES[pilot.airline==null?selectedAirline():pilot.airline][0])+" · "+r.from+" → "+r.to+"<br><span class='big'>⏱️ Flight time "+fmtClock(pilot.durationMs)+
+      "</span><br>Timer starts when you take off · landing pay about "+fmt(routePay(r))+
+      "<div class='timer-bar'><i style='width:0%'></i></div>";
+  }else{
+    var pct=pilot.durationMs?Math.min(100,elapsed/pilot.durationMs*100):100;
+    ft.innerHTML="✈️ "+escapeHtml(AIRLINES[pilot.airline==null?selectedAirline():pilot.airline][0])+" · "+r.from+" → "+r.to+" · flight time "+fmtClock(pilot.durationMs)+"<br>"+
+      "<span class='big'>⏱️ Left "+fmtClock(left)+"</span> · flown "+fmtClock(elapsed)+
+      "<div class='timer-bar'><i style='width:"+pct+"%'></i></div>";
+  }
+  $("pilotMsg").textContent=pilot.msg||pilotGuidance();
+  $("windLine").textContent=pilot.wind!==0
+    ? "💨 WIND GUST pushing you "+(pilot.wind>0?"RIGHT ▶":"◀ LEFT")+" — steer back with the yoke!"
+    : "🍃 Wind: calm";
+  $("atcLine").textContent=pilot.atc||"📻 ATC: press RADIO to talk to the tower.";
+  /* view through windshield */
+  var sky=$("skyWorld");
+  if(sky) sky.style.transform="rotate("+(-pilot.bank*0.55)+"deg) translateY("+(pilot.pitch*2.2)+"px)";
+  var ground=$("groundEl"), runway=$("runwayView");
+  var gShift=Math.min(150,pilot.alt/28);
+  if(ground) ground.style.transform="translateY("+gShift+"%)";
+  if(runway){
+    runway.style.transform="translateX(-50%) translateY("+(gShift*2.1)+"%)";
+    runway.classList.toggle("rolling",pilot.stage==="ground"||pilot.stage==="rollout");
+    runway.style.setProperty("--roll",Math.max(0.16,0.95-pilot.speed/500)+"s");
+  }
+  var hor=$("horizon");
+  if(hor) hor.style.transform="translateY("+(pilot.pitch*1.4)+"px) rotate("+(-pilot.bank)+"deg)";
+  var ws=$("windshield"), danger=pilotDanger();
+  if(ws){
+    ws.classList.toggle("shake-hard",
+      (pilot.stage==="ground"&&pilot.speed>=210)||Math.abs(pilot.wind)>1.1||pilot.stage==="crashed");
+    ws.classList.toggle("lights-on",!!pilot.lights);
+    ws.classList.toggle("danger",danger);
+  }
+  var cb=$("cockpitBox"); if(cb) cb.classList.toggle("lights-on",!!pilot.lights);
+  var co=$("crashOverlay"); if(co) co.classList.toggle("on",pilot.stage==="crashed");
+  var cw=$("crashWarn");
+  if(cw){ cw.classList.toggle("on",danger);
+    cw.textContent=pilot.alt<900
+      ?"⚠️ PULL UP! Only "+fmtFeet(altFeet())+"! ⚠️"
+      :"⚠️ TOO STEEP DOWN — PULL UP! "+fmtFeet(altFeet())+" and falling! ⚠️"; }
+  var af=$("altFeet");
+  if(af) af.innerHTML="✈️ Altitude: "+fmtFeet(altFeet())+
+    "<small>"+(pilot.stage==="ground"||pilot.stage==="rollout"?"on the ground — 0 feet is the runway":
+      pilot.stage==="crashed"?"crashed on the ground":
+      pilot.vs>20?"▲ climbing":pilot.vs<-20?"▼ descending":"level")+
+    " · real planes cruise at 30,000–40,000 feet</small>";
+  /* the plane itself banks and pitches with the yoke, in front of the sky */
+  var nose=$("planeNose");
+  if(nose) nose.style.transform="translateX(-50%) rotate("+
+    (pilot.stage==="crashed"?9:pilot.bank*0.45)+"deg) translateY("+
+    (pilot.stage==="crashed"?14:-pilot.pitch*1.1)+"px)";
+  var lbl=$("planeAirlineLabel");
+  if(lbl){ var an=AIRLINES[pilot.airline==null?selectedAirline():pilot.airline][0];
+    lbl.textContent="✈ "+an;
+    lbl.setAttribute("font-size",an.length>24?13:an.length>16?16:19); }
+  var streaks=$("speedStreaks");
+  if(streaks){
+    streaks.style.opacity=pilot.speed<120?0:Math.min(0.75,(pilot.speed-120)/700);
+    streaks.style.animationDuration=Math.max(0.12,0.65-pilot.speed/1600)+"s";
+  }
+  var sign=$("signOverlay"); if(sign) sign.classList.toggle("on",pilot.seatbelt);
+  var lo=$("lightsOverlay"); if(lo) lo.classList.toggle("on",pilot.lights);
+  /* yoke wheel visual */
+  var wheel=$("yokeWheel");
+  if(wheel) wheel.style.transform="rotate("+(pilot.yokeX*38)+"deg) translateY("+(pilot.yokeY*16)+
+    "px) scale("+(1+pilot.yokeY*0.07)+")";
+  var yr=$("yokeReadout");
+  if(yr) yr.innerHTML="🛞 Yoke: "+(pilot.yokeX<-0.15?"◀ LEFT":pilot.yokeX>0.15?"RIGHT ▶":"centre")+
+    " · "+(pilot.yokeY>0.15?"PULLED UP (nose up)":pilot.yokeY<-0.15?"PUSHED DOWN (nose down)":"level")+
+    "<br>Bank "+Math.round(pilot.bank)+"° · Pitch "+Math.round(pilot.pitch)+"° · Heading "+hdg+"°";
+  /* throttle lever beside the yoke */
+  var handle=$("thrHandle");
+  if(handle) handle.style.bottom="calc(12px + "+(pilot.throttle/100)+" * (100% - 24px))";
+  var tf=$("thrFillV");
+  if(tf) tf.style.height="calc("+(pilot.throttle/100)+" * (100% - 24px))";
+  var tv=$("thrVal");
+  if(tv) tv.innerHTML=pilot.throttle+"%<br>"+Math.round(pilot.speed)+" km/h"+
+    (pilot.engine?"":"<br>(engine OFF!)");
+  var lever=$("throttleLever");
+  if(lever) lever.setAttribute("aria-valuenow",pilot.throttle);
+  /* lights order banner */
+  var lb=$("lightsBanner");
+  if(lb){
+    if(pilot.lightsEvent&&(pilot.stage==="flying")){
+      var lLeft=Math.max(0,Math.ceil((pilot.lightsEvent.deadlineMs-elapsed)/1000));
+      lb.classList.add("on");
+      lb.textContent="💡 ATC: Turn "+(pilot.lightsEvent.target?"ON":"OFF")+
+        " the lights! Press the 💡 LIGHTS ON/OFF button! ⏱️ "+lLeft+"s"+
+        (pilot.lightsStreak>1?" · streak ×"+pilot.lightsStreak:"");
+    }else lb.classList.remove("on");
+  }
+  var ab=$("altBanner");
+  if(ab){
+    if(pilot.altEvent&&pilot.stage==="flying"){
+      var aLeft=Math.max(0,Math.ceil((pilot.altEvent.deadlineMs-elapsed)/1000));
+      ab.classList.add("on");
+      ab.textContent="📻 ATC: "+(pilot.altEvent.targetFeet>altFeet()?"Climb":"Descend")+
+        " to "+fmtFeet(pilot.altEvent.targetFeet)+"! You are at "+fmtFeet(altFeet())+
+        " ⏱️ "+aLeft+"s";
+    }else ab.classList.remove("on");
+  }
+  /* question banner (built once per question so taps are never lost) */
+  var qb=$("questionBox");
+  if(qb){
+    if(pilot.question&&pilot.stage==="flying"){
+      var qKey=pilot.question.text+"|"+pilot.question.deadlineMs;
+      if(qb.getAttribute("data-qkey")!==qKey){
+        qb.setAttribute("data-qkey",qKey);
+        qb.innerHTML="<div class='qtitle'>❓ "+escapeHtml(pilot.question.text)+
+          "<br><small id='qCount'></small></div><div class='qchoices'>"+
+          pilot.question.choices.map(function(c,i){
+            return "<button type='button' class='qchoice' data-act='pilot-answer' data-i='"+i+"'>"+
+              escapeHtml(c)+"</button>";
+          }).join("")+"</div>";
+      }
+      qb.classList.add("on");
+      var qc=$("qCount");
+      if(qc) qc.textContent="Tap the right answer for a bonus! ⏱️ "+
+        Math.max(0,Math.ceil((pilot.question.deadlineMs-elapsed)/1000))+"s";
+    }else{ qb.classList.remove("on"); qb.removeAttribute("data-qkey"); }
+  }
+  /* buttons state */
+  function setBtn(id,on,label,warn){
+    var b=$("btn-"+id), st=$("st-"+id); if(!b) return;
+    b.classList.toggle("on",!!on&&!warn);
+    b.classList.toggle("warn-on",!!warn);
+    if(st) st.textContent=label;
+  }
+  setBtn("engine",pilot.engine,pilot.engine?"ON ✓":"OFF");
+  setBtn("flaps-down",pilot.flaps>0,"FLAPS "+pilot.flaps+"/3");
+  setBtn("flaps-up",pilot.flaps>0,"FLAPS "+pilot.flaps+"/3");
+  setBtn("gear",pilot.gear,pilot.gear?"DOWN ✓":"UP");
+  setBtn("brakes",pilot.brakes,pilot.brakes?"ON 🛑":"OFF",pilot.brakes&&pilot.stage==="ground"&&pilot.throttle>40);
+  setBtn("autopilot",pilot.autopilot,pilot.autopilot?"ON 🤖":"OFF");
+  setBtn("lights",pilot.lights,pilot.lights?"ON 💡 — press to turn OFF":"OFF — press to turn ON");
+  setBtn("seatbelt",pilot.seatbelt,pilot.seatbelt?"ON 💺":"OFF");
+  setBtn("radio",pilot.clearance||pilot.landingClearance,
+         pilot.landingClearance?"LANDING CLEARED ✓":pilot.clearance?"TAKEOFF CLEARED ✓":"CALL TOWER");
+  setBtn("reverse",pilot.reverse,pilot.reverse?"ON ⏪":"OFF");
+  /* ring + plane marker */
+  var rl=$("ringLayer");
+  if(rl){
+    var ring=activeRing();
+    if(ring&&ring.active&&(pilot.stage==="flying")){
+      var dx=angleDiff(pilot.heading,ring.targetHeading);
+      var dy=pilot.alt-ring.targetAlt;
+      var mx=Math.max(6,Math.min(94,50+dx/40*44));
+      var my=Math.max(8,Math.min(92,42-dy/1800*40));
+      var hint=(dx<-7?"Turn RIGHT ▶":dx>7?"◀ Turn LEFT":"")+
+               (dy<-350?" · PULL UP ▲":dy>350?" · PUSH DOWN ▼":"");
+      rl.innerHTML="<div class='ring ring-target' aria-hidden='true'></div>"+
+       "<div class='plane-marker' style='left:"+mx+"%;top:"+my+"%'>✈️</div>"+
+       "<div style='position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:900;"+
+       "color:#0b2a4a;text-shadow:0 1px 0 #fff;z-index:6'>⭕ Ring "+(pilot.ringsDone+1)+"/"+pilot.rings.length+
+       " at "+fmtFeet(ring.targetAlt*3.28084)+
+       (hint?" — "+hint:" — HOLD IT THERE! 🎯")+"</div>";
+    }else rl.innerHTML="";
+  }
+  /* result */
+  var rb=$("resultBox");
+  if(rb){
+    if(pilot.stage==="crashed"){
+      rb.innerHTML="<div class='result-box bad'>"+
+       "<div style='font-size:30px;font-weight:900'>💥 CRASHED!</div>"+
+       escapeHtml(pilot.crash?pilot.crash.reason:"You hit the ground too hard.")+"<br>"+
+       "Flight pay: <b>$0</b> — a crashed flight earns no pay, like real life.<br>"+
+       "Next time: watch your altitude, PULL UP when the warning flashes, and land gently "+
+       "under 300 km/h with the gear down. 🛬</div>"+
+       "<button type='button' class='big-action' data-act='pilot-retry'>🔁 RESTART — FLY AGAIN (same route)</button>"+
+       "<button type='button' class='big-action' data-act='pilot-new'>✈️ CHOOSE A DIFFERENT ROUTE</button>";
+    }else if(pilot.stage==="done"&&pilot.result){
+      rb.innerHTML="<div class='result-box"+(pilot.result.bad?" bad":"")+"'>"+
+       pilot.result.lines.join("<br>")+
+       "<div class='bigpay'>💰 You earned "+fmt(BigInt(pilot.result.pay))+"</div></div>"+
+       "<button type='button' class='big-action' data-act='pilot-new'>✈️ CHOOSE NEXT ROUTE</button>";
+    }else rb.innerHTML="";
+  }
+}
+function pilotWarn(text){
+  var now=Date.now();
+  if(now-pilot.warnAt>2200){ pilot.warnAt=now; pilot.msg=text; toast(text); }
+}
+function pilotTick(){
+  if(!player||player.mode!=="pilot"||pilot.stage==="route"||pilot.stage==="done"||pilot.stage==="crashed") return;
+  var dt=0.2;
+  if(pilot.stage==="flying"||pilot.stage==="landing")
+    pilot.flownMs=(pilot.flownMs||0)+dt*1000;
+  var elapsed=pilotElapsed();
+  /* yoke springs back to centre when not held/dragged */
+  if(!yokeDrag){
+    if(!yokeHeld.left&&!yokeHeld.right) pilot.yokeX*=0.82;
+    if(!yokeHeld.push&&!yokeHeld.pull) pilot.yokeY*=0.82;
+    if(Math.abs(pilot.yokeX)<0.02)pilot.yokeX=0;
+    if(Math.abs(pilot.yokeY)<0.02)pilot.yokeY=0;
+  }
+  if(pilot.stage==="ground"){
+    var accel=(pilot.engine?pilot.throttle*0.55:0)-pilot.speed*0.0016
+      -(pilot.brakes?30:0)-(pilot.reverse?38:0)-(pilot.flaps*1.2);
+    pilot.speed=Math.max(0,Math.min(360,pilot.speed+accel*dt));
+    pilot.bank=0; pilot.pitch=0;
+    if(pilot.yokeY>0.45&&pilot.speed>=250){
+      if(!pilot.clearance) pilotWarn("📻 No clearance! Press RADIO first — ATC says STOP!");
+      else if(pilot.flaps<1) pilotWarn("🪽 No flaps! You cannot take off properly — FLAPS + first!");
+      else if(pilot.brakes) pilotWarn("🛑 Brakes are ON! Release the brakes!");
+      else pilotTakeoff();
+    }else if(pilot.yokeY>0.45&&pilot.speed>40){
+      pilotWarn("🛫 Too slow! Need 280 km/h — drag the THROTTLE UP! ("+Math.round(pilot.speed)+" km/h)");
+    }
+    if(pilot.speed>=345) pilotWarn("⚠️ Runway ending! PULL UP now or brake!");
+  }
+  else if(pilot.stage==="flying"||pilot.stage==="landing"){
+    if(pilot.stage==="flying"&&elapsed>=pilot.durationMs){
+      pilot.stage="landing";
+      pilot.lightsEvent=null; pilot.question=null; pilot.altEvent=null; /* no orders/questions while landing */
+      pilot.msg="⏰ Flight time finished — time to land! 🛬";
+      pilot.atc="📻 ATC: "+player.name+", you are near "+pilotRoute().to+". Call us for landing clearance.";
+      toast(pilot.msg); save();
+    }
+    /* wind gusts */
+    if(elapsed>pilot.nextGustAt&&pilot.stage==="flying"){
+      pilot.gustStrength=(Math.random()<0.5?-1:1)*(0.6+Math.random()*0.9);
+      pilot.gustUntil=elapsed+3000;
+      pilot.nextGustAt=elapsed+7000+Math.random()*7000;
+      pilot.msg="💨 Wind gust! Steer back with the yoke!";
+    }
+    pilot.wind=elapsed<pilot.gustUntil?pilot.gustStrength:0;
+    /* bank & pitch from yoke (autopilot holds level instead) */
+    var targetBank,targetPitch;
+    if(pilot.autopilot){
+      targetBank=Math.max(-12,Math.min(12,angleDiff(pilot.targetHeading,pilot.heading)*0.7));
+      targetPitch=Math.max(-6,Math.min(6,(pilot.targetAlt-pilot.alt)/220));
+    }else{
+      targetBank=pilot.yokeX*35;
+      targetPitch=pilot.yokeY*15;
+    }
+    pilot.bank+=(targetBank-pilot.bank)*0.35;
+    pilot.pitch+=(targetPitch-pilot.pitch)*0.35;
+    pilot.heading=(pilot.heading+pilot.bank*0.09*dt+pilot.wind*2.4*dt+360)%360;
+    var vs=pilot.pitch*22+pilot.wind*20;
+    pilot.vs=vs;
+    if(!pilot.engine){ vs-=130; pilotWarn("🔌 Engines OFF! You are gliding down — start them!"); }
+    if(pilot.speed<215&&pilot.pitch>7){ vs-=160; pilotWarn("⚠️ STALL! Too slow and nose too high — PUSH DOWN!"); }
+    pilot.alt+=vs*dt;
+    if(pilot.alt>12000)pilot.alt=12000;
+    var targetSpeed=pilot.engine?180+pilot.throttle*6.4-pilot.pitch*9
+                                -(pilot.gear?45:0)-pilot.flaps*28:215;
+    targetSpeed=Math.max(150,Math.min(860,targetSpeed));
+    pilot.speed+=(targetSpeed-pilot.speed)*0.07; /* throttle changes show on the speedo fast */
+    /* rings */
+    if(pilot.stage==="flying"){
+      var ring=activeRing();
+      if(ring){
+        if(!ring.active&&elapsed>=ring.atMs){
+          ring.active=true;
+          ring.targetHeading=(pilot.heading+ring.offH+360)%360;
+          ring.targetAlt=Math.max(700,Math.min(11500,pilot.alt+ring.offA));
+          pilot.msg="⭕ Golden ring! Steer "+(ring.offH>0?"RIGHT ▶":"◀ LEFT")+
+                    (ring.offA>0?" and PULL UP":" and PUSH DOWN")+"!";
+          toast(pilot.msg); save();
+        }
+        if(ring.active){
+          if(elapsed>ring.atMs+55000){
+            ring.missed=true; ring.active=false; pilot.holdMs=0;
+            pilot.msg="😖 You missed the ring! No bonus. Next ring coming…";
+            toast(pilot.msg); save();
+          }else{
+            var dx=angleDiff(pilot.heading,ring.targetHeading);
+            var dy=pilot.alt-ring.targetAlt;
+            if(!pilot.autopilot&&Math.abs(dx)<=7&&Math.abs(dy)<=350){
+              pilot.holdMs+=dt*1000;
+              if(pilot.holdMs>=800){
+                ring.done=true; ring.active=false; pilot.holdMs=0; pilot.ringsDone++;
+                var bonus=basePay()*3n;
+                pilot.msg="🎯 Through the ring! +"+fmt(bonus)+" ("+pilot.ringsDone+"/"+pilot.rings.length+")";
+                earnAt(bonus,$("windshield"));
+                toast(pilot.msg); save();
+              }
+            }else pilot.holdMs=Math.max(0,pilot.holdMs-dt*600);
+          }
+        }
+      }
+    }
+    pilotEvents(elapsed);
+    if(pilotDanger()&&Date.now()-pilot.dangerWarnAt>6000){
+      pilot.dangerWarnAt=Date.now();
+      pilotWarn("⚠️ PULL UP! PULL UP! You are diving into the ground!");
+    }
+    if(pilot.alt<=0){ pilot.alt=0; pilotTouchdown(); }
+  }
+  else if(pilot.stage==="rollout"){
+    var decel=7+(pilot.brakes?30:0)+(pilot.reverse?42:0)+(!pilot.gear?55:0);
+    pilot.speed=Math.max(0,pilot.speed-decel*dt);
+    pilot.bank*=0.8; pilot.pitch*=0.8;
+    if(pilot.speed<=20) pilotFinish();
+  }
+  pilot.saveTick++;
+  if(pilot.saveTick%10===0) save(); /* flight saved while flying */
+  pilotUI();
+}
+function pilotDanger(){
+  if(pilot.stage!=="flying"&&pilot.stage!=="landing") return false;
+  return (pilot.alt<2600&&pilot.pitch<=-11)||(pilot.alt<900&&pilot.pitch<=-8)||
+         (pilot.alt<350&&pilot.pitch<=-5.5);
+}
+/* Sometimes ATC orders the lights ON/OFF, sometimes a question pops up.
+   Never both at once, never while a ring is active, never while landing. */
+function pilotEvents(elapsed){
+  if(pilot.stage!=="flying") return;
+  var ring=activeRing(), ringBusy=!!(ring&&ring.active);
+  if(pilot.lightsEvent){
+    if(elapsed>pilot.lightsEvent.deadlineMs){
+      var wanted=pilot.lightsEvent.target;
+      pilot.lightsEvent=null; pilot.lightsStreak=0;
+      pilot.nextLightsAt=elapsed+50000+Math.random()*25000;
+      pilot.nextQuestionAt=Math.max(pilot.nextQuestionAt,elapsed+12000);
+      pilot.nextAltAt=Math.max(pilot.nextAltAt,elapsed+12000);
+      var lost=penaltyNow(); loseAt(lost,$("windshield"));
+      pilot.msg="💡 Too slow! You did not turn the lights "+(wanted?"ON":"OFF")+
+        " — you lost "+fmt(lost)+".";
+      toast(pilot.msg); save();
+    }
+  }else if(elapsed>=pilot.nextLightsAt&&!pilot.question&&!pilot.altEvent){
+    pilot.lightsEvent={target:!pilot.lights,deadlineMs:elapsed+20000};
+    pilot.msg="💡 ATC: Turn "+(pilot.lightsEvent.target?"ON":"OFF")+" the lights!";
+    toast(pilot.msg); save();
+  }
+  if(pilot.question){
+    if(elapsed>pilot.question.deadlineMs){
+      var ans=pilot.question.choices[pilot.question.correct];
+      pilot.question=null;
+      pilot.nextQuestionAt=elapsed+65000+Math.random()*25000;
+      pilot.nextLightsAt=Math.max(pilot.nextLightsAt,elapsed+12000);
+      pilot.nextAltAt=Math.max(pilot.nextAltAt,elapsed+12000);
+      var lost2=penaltyNow(); loseAt(lost2,$("windshield"));
+      pilot.msg="❓ Time up! The answer was: "+ans+" — you lost "+fmt(lost2)+".";
+      toast(pilot.msg); save();
+    }
+  }else if(elapsed>=pilot.nextQuestionAt&&!pilot.lightsEvent&&!pilot.altEvent&&!ringBusy){
+    pilot.question=makePilotQuestion(elapsed);
+    pilot.msg="❓ Question, Captain!";
+    toast("❓ A question popped up — answer it for a bonus!");
+    save();
+  }
+  /* ATC altitude order: climb/descend to a told number of feet */
+  if(pilot.altEvent){
+    var target=pilot.altEvent.targetFeet;
+    if(Math.abs(altFeet()-target)<=500){
+      pilot.altEvent=null;
+      pilot.nextAltAt=elapsed+70000+Math.random()*30000;
+      pilot.nextLightsAt=Math.max(pilot.nextLightsAt,elapsed+12000);
+      pilot.nextQuestionAt=Math.max(pilot.nextQuestionAt,elapsed+12000);
+      var bonus=basePay()*2n;
+      pilot.msg="✅ You reached "+fmtFeet(target)+"! Bonus +"+fmt(bonus)+" 🎉";
+      earnAt(bonus,$("windshield"));
+      toast(pilot.msg); save();
+    }else if(elapsed>pilot.altEvent.deadlineMs){
+      pilot.altEvent=null;
+      pilot.nextAltAt=elapsed+70000+Math.random()*30000;
+      pilot.nextLightsAt=Math.max(pilot.nextLightsAt,elapsed+12000);
+      pilot.nextQuestionAt=Math.max(pilot.nextQuestionAt,elapsed+12000);
+      var lost3=penaltyNow(); loseAt(lost3,$("windshield"));
+      pilot.msg="📻 You did not reach "+fmtFeet(target)+" — you are at "+
+        fmtFeet(altFeet())+". You lost "+fmt(lost3)+".";
+      toast(pilot.msg); save();
+    }
+  }else if(elapsed>=pilot.nextAltAt&&!pilot.lightsEvent&&!pilot.question){
+    var nowFt=altFeet(), step=(2+Math.floor(Math.random()*3))*1000;
+    var targetFt=Math.round(nowFt/1000)*1000+(nowFt>30000?-step:nowFt<8000?step:(Math.random()<0.5?-step:step));
+    targetFt=Math.max(2000,Math.min(38000,targetFt));
+    if(Math.abs(targetFt-nowFt)<1500) targetFt=nowFt>20000?targetFt-3000:targetFt+3000;
+    pilot.altEvent={targetFeet:targetFt,deadlineMs:elapsed+45000};
+    pilot.atc="📻 ATC: "+player.name+", "+(targetFt>nowFt?"climb":"descend")+
+      " to "+fmtFeet(targetFt)+".";
+    pilot.msg="📻 ATC: "+(targetFt>nowFt?"Climb":"Descend")+" to "+fmtFeet(targetFt)+"!";
+    toast(pilot.msg); save();
+  }
+}
+function makePilotQuestion(elapsed){
+  var altR=Math.max(1000,Math.round(altFeet()/1000)*1000);
+  var spdR=Math.max(100,Math.round(pilot.speed/50)*50);
+  var pts=["NORTH","EAST","SOUTH","WEST"], hdg=compass(pilot.heading);
+  var pool=[
+    {text:"What must you do before landing?",
+     choices:["Put the landing gear DOWN 🛞","Put the landing gear UP","Turn the engines OFF"]},
+    {text:"Which control makes the plane go FASTER?",
+     choices:["The THROTTLE beside the yoke 🎚️","The seatbelt sign 💺","The radio 📻"]},
+    {text:"To make the nose go UP, what do you do with the yoke?",
+     choices:["Pull it back ⬇","Push it forward ⬆","Turn the lights off 💡"]},
+    {text:"You are too fast to land. What do you do?",
+     choices:["Drag the THROTTLE DOWN 🐌","Drag the THROTTLE UP 🚀","Raise the landing gear"]},
+    {text:"What does the autopilot do?",
+     choices:["Holds your altitude and heading 🤖","Lands the plane for you","Serves food to passengers 🍽️"]},
+    {text:"Before takeoff, what must ATC give you?",
+     choices:["Takeoff clearance 📻","A ticket 🎟️","A golden ring ⭕"]},
+    {text:"STALL warning! You are too slow with the nose too high. What do you do?",
+     choices:["PUSH DOWN to gain speed ⬆","PULL UP even more ⬇","Turn the engines off 🔌"]},
+    {text:"How many feet are you at now? Look at the big altitude number!",
+     choices:[fmtFeet(altR),fmtFeet(altR+3000),fmtFeet(Math.max(0,altR-3000))]},
+    {text:"Look at your SPEED gauge. About how fast are you going?",
+     choices:[spdR+" km/h",(spdR+150)+" km/h",Math.max(0,spdR-150)+" km/h"]},
+    {text:"Which way is the plane heading?",
+     choices:[hdg].concat(pts.filter(function(p){return p!==hdg;}).slice(0,2))}
+  ];
+  var i=Math.floor(Math.random()*pool.length);
+  if(i===pilot.lastQuestion) i=(i+1)%pool.length;
+  pilot.lastQuestion=i;
+  var q=pool[i], correctText=q.choices[0];
+  var choices=q.choices.slice();
+  for(var j=choices.length-1;j>0;j--){
+    var k=Math.floor(Math.random()*(j+1)), t=choices[j]; choices[j]=choices[k]; choices[k]=t;
+  }
+  return {text:q.text,choices:choices,correct:choices.indexOf(correctText),
+          deadlineMs:elapsed+30000};
+}
+function answerPilotQuestion(i){
+  if(!pilot.question||pilot.stage!=="flying") return;
+  var q=pilot.question, elapsed=pilotElapsed();
+  pilot.question=null;
+  pilot.nextQuestionAt=elapsed+65000+Math.random()*25000;
+  pilot.nextLightsAt=Math.max(pilot.nextLightsAt,elapsed+12000);
+  pilot.nextAltAt=Math.max(pilot.nextAltAt,elapsed+12000);
+  if(i===q.correct){
+    pilot.questionsRight++;
+    var bonus=basePay()*2n;
+    pilot.msg="✅ Correct, Captain! Bonus +"+fmt(bonus)+" 🎉";
+    earnAt(bonus,$("windshield"));
+  }else{
+    var lost=penaltyNow();
+    pilot.msg="❌ Wrong! The answer was: "+q.choices[q.correct]+" — you lost "+fmt(lost)+".";
+    loseAt(lost,$("windshield"));
+  }
+  toast(pilot.msg); save(); pilotUI();
+}
+function pilotCrash(reason){
+  pilot.stage="crashed";
+  pilot.crash={reason:reason};
+  pilot.lightsEvent=null; pilot.question=null; pilot.altEvent=null; pilot.wind=0;
+  pilot.msg="💥 CRASHED! "+reason;
+  pilot.atc="📻 ATC: Emergency crews are on the way. Press RESTART to fly again.";
+  toast("💥 CRASHED! No flight pay. Press RESTART to fly again.");
+  save(); pilotUI();
+}
+function pilotTakeoff(){
+  pilot.stage="flying";
+  pilot.startedAt=Date.now(); pilot.flownMs=0;
+  pilot.durationMs=pilotRoute().mins*60000;
+  pilot.alt=60; pilot.rings=makeRings(pilotRoute()); pilot.ringsDone=0;
+  pilot.nextGustAt=9000;
+  pilot.lightsEvent=null; pilot.question=null; pilot.altEvent=null; pilot.crash=null;
+  pilot.nextLightsAt=25000+Math.random()*15000;   /* first lights order */
+  pilot.nextQuestionAt=45000+Math.random()*20000; /* first question */
+  pilot.nextAltAt=70000+Math.random()*20000;      /* first climb/descend order */
+  if(!pilot.seatbelt) pilot.faults.seatbelt=true;
+  if(!pilot.lights) pilot.faults.lights=true;
+  pilot.msg="✈️ Takeoff! Flight time "+fmtClock(pilot.durationMs)+" — timer started! Gear UP, steer with the yoke!";
+  pilot.atc="📻 ATC: "+player.name+" airborne, heading to "+pilotRoute().to+". Good flight!";
+  toast(pilot.msg); save(); pilotUI();
+}
+function pilotTouchdown(){
+  /* CRASH like real life: diving nose-first, hitting far too fast, or a
+     wing striking the ground. A gentle runway landing still lands safely. */
+  var crashReason=null;
+  if(pilot.pitch<=-11)
+    crashReason="You dived nose-first into the ground (nose "+Math.abs(Math.round(pilot.pitch))+"° down)!";
+  else if(pilot.speed>=460)
+    crashReason="You hit the ground WAY too fast ("+Math.round(pilot.speed)+" km/h)!";
+  else if(Math.abs(pilot.bank)>=32)
+    crashReason="Your wing hit the ground — you were banked "+Math.abs(Math.round(pilot.bank))+"°!";
+  else if(pilot.vs<=-400)
+    crashReason="You fell out of the sky and slammed into the ground!";
+  if(crashReason){ pilotCrash(crashReason); return; }
+  var early=pilot.stage==="flying";
+  var elapsed=pilotElapsed();
+  var factor=100, notes=[];
+  if(early){
+    factor=Math.round(60*Math.min(1,elapsed/pilot.durationMs));
+    notes.push("⏰ You landed EARLY ("+fmtClock(elapsed)+" of "+fmtClock(pilot.durationMs)+") — much less pay!");
+  }
+  if(!pilot.gear){ factor=Math.min(factor,10); notes.push("💥 GEAR WAS UP! Belly landing — very bad!"); }
+  else notes.push("🛞 Gear down ✓");
+  if(pilot.speed>340){ factor=Math.round(factor*0.4); notes.push("💨 WAY too fast ("+Math.round(pilot.speed)+" km/h) — bumpy landing!"); }
+  else if(pilot.speed>300){ factor=Math.round(factor*0.7); notes.push("😬 A bit fast ("+Math.round(pilot.speed)+" km/h)."); }
+  else notes.push("🐢 Nice slow speed ("+Math.round(pilot.speed)+" km/h) ✓");
+  if(pilot.pitch<-11){ factor=Math.round(factor*0.5); notes.push("💥 HARD touchdown — nose slammed down!"); }
+  else if(pilot.pitch<-8){ factor=Math.round(factor*0.75); notes.push("😬 Firm touchdown."); }
+  else notes.push("🪶 Gentle touchdown ✓");
+  if(pilot.flaps<2){ factor=Math.round(factor*0.7); notes.push("🪽 Not enough flaps for landing."); }
+  else notes.push("🪽 Flaps "+pilot.flaps+" ✓");
+  if(!pilot.landingClearance&&!early){ factor=Math.round(factor*0.85); notes.push("📻 No landing clearance from ATC!"); }
+  if(pilot.faults.seatbelt||!pilot.seatbelt){ factor=Math.round(factor*0.9); notes.push("💺 Seatbelt sign was off — passengers complained!"); }
+  if(pilot.faults.lights){ factor=Math.round(factor*0.95); notes.push("💡 Lights were off at takeoff."); }
+  notes.push("⭕ Rings: "+pilot.ringsDone+"/"+pilot.rings.length);
+  pilot.touchdown={factor:Math.max(5,factor),notes:notes,early:early};
+  pilot.stage="rollout";
+  pilot.msg="🛬 Touchdown! BRAKES + REVERSE THRUST to stop!";
+  var ws=$("windshield"); if(ws){ ws.classList.add("bounce");
+    setTimeout(function(){var w=$("windshield"); if(w)w.classList.remove("bounce");},700); }
+  toast(pilot.msg); save(); pilotUI();
+}
+function pilotFinish(){
+  var r=pilotRoute();
+  var pay=routePay(r)*BigInt(pilot.touchdown.factor)/100n;
+  pilot.stage="done";
+  pilot.result={pay:pay.toString(),bad:pilot.touchdown.factor<50,
+    lines:["🛬 Landed at <b>"+r.to+"</b> on <b>"+escapeHtml(AIRLINES[pilot.airline==null?selectedAirline():pilot.airline][0])+"</b> — flight time was <b>"+r.mins+" minutes</b>"]
+      .concat(pilot.touchdown.notes)
+      .concat(["Pay: "+pilot.touchdown.factor+"% of "+fmt(routePay(r))])};
+  pilot.msg="🎉 Flight finished, Captain!";
+  pilot.atc="📻 ATC: Welcome to "+r.to+", "+player.name+"!";
+  earnAt(pay,$("windshield"));
+  toast("🛬 Landed at "+r.to+"! You earned "+fmt(pay));
+  save(); pilotUI();
+}
+function pilotChooseRoute(i){
+  pilot=defaultPilot();
+  pilot.route=i; pilot.stage="ground"; pilot.airline=selectedAirline();
+  pilot.durationMs=ROUTES[i].mins*60000;
+  pilot.msg="👨‍✈️ "+AIRLINES[pilot.airline][0]+" · "+ROUTES[i].from+" → "+ROUTES[i].to+" · flight time "+ROUTES[i].mins+
+            " minutes. Do the checklist, Captain!";
+  pilot.atc="📻 ATC tower: "+player.name+", prepare for departure to "+ROUTES[i].to+".";
+  save(); renderPilot();
+}
+function pilotButton(btn){
+  if(pilot.stage==="route"||pilot.stage==="done"||pilot.stage==="crashed") return;
+  var airborne=pilot.stage==="flying"||pilot.stage==="landing";
+  if(btn==="engine"){
+    pilot.engine=!pilot.engine;
+    pilot.msg=pilot.engine?"🔌 Engines ON — vroom!":"🔌 Engines OFF!";
+    if(!pilot.engine&&airborne) pilot.msg="😱 Engines OFF in the sky! You are gliding — start them!";
+  }
+  else if(btn==="throttle-up"){
+    pilot.throttle=Math.min(100,pilot.throttle+20);
+    pilot.msg="🎚️ Throttle "+pilot.throttle+"% — faster! Speed "+Math.round(pilot.speed)+" km/h and rising"+
+      (pilot.engine?"":" — but engines are OFF!");
+    if(pilot.brakes&&pilot.stage==="ground"&&pilot.throttle>=60)
+      pilot.msg="🛑 Brakes are holding you! Release BRAKES to move!";
+  }
+  else if(btn==="throttle-down"){
+    pilot.throttle=Math.max(0,pilot.throttle-20);
+    pilot.msg="🎚️ Throttle "+pilot.throttle+"% — slower! Speed "+Math.round(pilot.speed)+" km/h and falling";
+  }
+  else if(btn==="flaps-up"){
+    pilot.flaps=Math.min(3,pilot.flaps+1);
+    pilot.msg="🪽 Flaps "+pilot.flaps+"/3"+(pilot.flaps>=2?" — good for landing":pilot.flaps===1?" — good for takeoff":"");
+  }
+  else if(btn==="flaps-down"){
+    pilot.flaps=Math.max(0,pilot.flaps-1);
+    pilot.msg="🪽 Flaps "+pilot.flaps+"/3";
+  }
+  else if(btn==="gear"){
+    if(!airborne&&pilot.gear){ pilot.msg="🛞 You cannot raise the gear on the ground!"; toast(pilot.msg); }
+    else{
+      pilot.gear=!pilot.gear;
+      pilot.msg=pilot.gear?"🛞 Landing gear DOWN ✓":"🛞 Landing gear UP — faster and smoother!";
+    }
+  }
+  else if(btn==="brakes"){
+    pilot.brakes=!pilot.brakes;
+    pilot.msg=pilot.brakes?"🛑 Brakes ON":"🛑 Brakes OFF — free to roll!";
+  }
+  else if(btn==="autopilot"){
+    if(!airborne){ pilot.msg="🤖 Autopilot only works in the sky!"; toast(pilot.msg); }
+    else{
+      pilot.autopilot=!pilot.autopilot;
+      if(pilot.autopilot){
+        pilot.targetAlt=pilot.alt; pilot.targetHeading=pilot.heading;
+        pilot.msg="🤖 Autopilot ON — holding "+fmtFeet(altFeet())+" and heading. But it cannot fly rings or land for you!";
+      }else pilot.msg="🤖 Autopilot OFF — you have the yoke, Captain!";
+    }
+  }
+  else if(btn==="lights"){
+    pilot.lights=!pilot.lights;
+    pilot.msg=pilot.lights?"💡 Lights ON — look, the plane is lit up! ✨":"💡 Lights OFF — dark now.";
+    if(pilot.lightsEvent&&pilot.stage==="flying"){
+      var elapsed=pilotElapsed();
+      if(pilot.lights===pilot.lightsEvent.target){
+        pilot.lightsEvent=null; pilot.lightsStreak++;
+        pilot.nextLightsAt=elapsed+50000+Math.random()*25000;
+        pilot.nextQuestionAt=Math.max(pilot.nextQuestionAt,elapsed+12000);
+        pilot.nextAltAt=Math.max(pilot.nextAltAt,elapsed+12000);
+        var bonus=basePay()*2n;
+        pilot.msg="💡 Correct! Lights "+(pilot.lights?"ON":"OFF")+" ✓ Bonus +"+fmt(bonus)+
+          (pilot.lightsStreak>1?" · streak ×"+pilot.lightsStreak+" 🔥":"");
+        earnAt(bonus,$("windshield"));
+        toast(pilot.msg);
+      }else{
+        pilot.lightsEvent=null; pilot.lightsStreak=0;
+        pilot.nextLightsAt=elapsed+50000+Math.random()*25000;
+        var lost=penaltyNow();
+        pilot.msg="💡 Wrong way! ATC wanted the lights the other way — you lost "+fmt(lost)+".";
+        loseAt(lost,$("windshield"));
+        toast(pilot.msg);
+      }
+    }
+  }
+  else if(btn==="seatbelt"){
+    pilot.seatbelt=!pilot.seatbelt;
+    pilot.msg=pilot.seatbelt?"💺 Seatbelt sign ON — ding! Passengers buckle up.":"💺 Seatbelt sign OFF";
+  }
+  else if(btn==="radio"){
+    if(pilot.stage==="ground"&&!pilot.clearance){
+      pilot.clearance=true;
+      pilot.atc="📻 ATC: "+player.name+", cleared for takeoff, runway 02. Wind calm. Good flight to "+pilotRoute().to+"!";
+      pilot.msg="📻 Takeoff clearance ✓";
+    }else if(pilot.stage==="landing"&&!pilot.landingClearance){
+      pilot.landingClearance=true;
+      pilot.atc="📻 ATC: "+player.name+", cleared to land at "+pilotRoute().to+". Gear down, gentle touchdown!";
+      pilot.msg="📻 Landing clearance ✓";
+    }else if(airborne){
+      pilot.atc="📻 ATC: "+player.name+", heading "+Math.round(pilot.heading)+"°, altitude "+
+        fmtFeet(altFeet())+", "+fmtClock(Math.max(0,pilot.durationMs-pilotElapsed()))+" to go.";
+      pilot.msg="📻 ATC copied ✓";
+    }else{
+      pilot.atc="📻 ATC: "+player.name+", taxi to the gate. Welcome!";
+      pilot.msg="📻 ATC copied ✓";
+    }
+  }
+  else if(btn==="reverse"){
+    if(airborne){ pilot.msg="⏪ Reverse thrust does NOT work in the sky!"; toast(pilot.msg); }
+    else{
+      pilot.reverse=!pilot.reverse;
+      pilot.msg=pilot.reverse?"⏪ REVERSE THRUST ON — slowing down fast!":"⏪ Reverse thrust OFF";
+    }
+  }
+  save(); pilotUI();
+}
+function yokePress(dir,on){
+  yokeHeld[dir]=on;
+  if(on){
+    if(pilot.autopilot&&(pilot.stage==="flying"||pilot.stage==="landing"))
+      pilotWarn("🤖 Autopilot is flying! Turn it OFF to steer the yoke yourself.");
+    if(dir==="left") pilot.yokeX=-1;
+    if(dir==="right") pilot.yokeX=1;
+    if(dir==="pull") pilot.yokeY=1;
+    if(dir==="push") pilot.yokeY=-1;
+    /* immediate visible response */
+    pilot.bank=pilot.yokeX*35; pilot.pitch=pilot.yokeY*15;
+    pilotUI();
+  }
+}
+/* drag the yoke wheel + hold direction buttons + keyboard arrows */
+document.addEventListener("pointerdown",function(e){
+  if(!player||player.mode!=="pilot") return;
+  var dirBtn=e.target.closest?e.target.closest("[data-yoke]"):null;
+  if(dirBtn){ e.preventDefault(); yokePress(dirBtn.getAttribute("data-yoke"),true);
+    dirBtn.classList.add("held"); return; }
+  var thr=e.target.closest?e.target.closest("#throttleLever"):null;
+  if(thr){ e.preventDefault(); throttleDrag=true; setThrottleFromEvent(e); return; }
+  var wheel=e.target.closest?e.target.closest("#yokeWheel"):null;
+  if(wheel){
+    e.preventDefault();
+    var rect=wheel.getBoundingClientRect();
+    yokeDrag={cx:rect.left+rect.width/2,cy:rect.top+rect.height/2};
+    yokeDragMove(e);
+  }
+});
+document.addEventListener("pointermove",function(e){ if(yokeDrag) yokeDragMove(e); if(throttleDrag) setThrottleFromEvent(e); });
+function yokeDragMove(e){
+  if(!yokeDrag) return;
+  var dx=(e.clientX-yokeDrag.cx)/75, dy=(e.clientY-yokeDrag.cy)/75;
+  pilot.yokeX=Math.max(-1,Math.min(1,dx));
+  pilot.yokeY=Math.max(-1,Math.min(1,dy)); /* drag down = pull up, drag up = push down */
+  pilot.bank=pilot.yokeX*35; pilot.pitch=pilot.yokeY*15;
+  pilotUI();
+}
+function yokeRelease(){
+  if(throttleDrag){
+    throttleDrag=false;
+    pilot.msg="🎚️ Throttle "+pilot.throttle+"% — speed "+Math.round(pilot.speed)+" km/h"+
+      (pilot.throttle>=80?" and climbing fast! 🚀":pilot.throttle<=20?" and slowing down 🐌":"")+
+      (pilot.engine?"":" (engines OFF!)");
+    save(); pilotUI();
+  }
+  yokeDrag=null;
+  ["left","right","push","pull"].forEach(function(d){ yokeHeld[d]=false; });
+  document.querySelectorAll(".yoke-dir.held").forEach(function(b){b.classList.remove("held");});
+}
+document.addEventListener("pointerup",yokeRelease);
+document.addEventListener("pointercancel",yokeRelease);
+document.addEventListener("keydown",function(e){
+  if(!player||player.mode!=="pilot") return;
+  if(e.target&&e.target.id==="throttleLever"&&(e.key==="ArrowUp"||e.key==="ArrowDown")){
+    e.preventDefault();
+    pilot.throttle=Math.max(0,Math.min(100,pilot.throttle+(e.key==="ArrowUp"?10:-10)));
+    pilot.msg="🎚️ Throttle "+pilot.throttle+"% — speed "+Math.round(pilot.speed)+" km/h";
+    save(); pilotUI(); return;
+  }
+  if(e.key==="+"||e.key==="="||e.key==="-"||e.key==="_"){
+    pilot.throttle=Math.max(0,Math.min(100,pilot.throttle+((e.key==="+"||e.key==="=")?10:-10)));
+    pilot.msg="🎚️ Throttle "+pilot.throttle+"% — speed "+Math.round(pilot.speed)+" km/h";
+    save(); pilotUI(); return;
+  }
+  var map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"push",ArrowDown:"pull"};
+  if(map[e.key]){ e.preventDefault(); if(!e.repeat) yokePress(map[e.key],true); }
+});
+document.addEventListener("keyup",function(e){
+  var map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"push",ArrowDown:"pull"};
+  if(map[e.key]) yokeHeld[map[e.key]]=false;
+});
+
+/* ---------- PASSENGER: own the airline first, choose route+seat, pay, fly 5 min–1 hour ---------- */
+function defaultPax(){ return {airline:null,seat:null,route:0,flights:0,landedInfo:null}; }
+var pax=defaultPax();
+var SEAT_CLASSES=[
+ {id:"first",   label:"👑 FIRST CLASS",    rows:[1,2],                    letters:["A","C","D","F"],          mult:10n},
+ {id:"business",label:"💼 BUSINESS CLASS", rows:[3,4,5],                  letters:["A","C","D","F"],          mult:4n},
+ {id:"economy", label:"💺 ECONOMY CLASS",  rows:[6,7,8,9,10,11,12,13,14,15],letters:["A","B","C","D","E","F"], mult:1n}
+];
+function ticketBase(i){ var b=AIRLINE_COST[i]/100n; return b<50n?50n:b; }
+function ticketPrice(airline,cls,route){
+  /* longer route = pricier ticket: 5 min ×1.5 … 60 min ×7 */
+  return ticketBase(airline)*cls.mult*BigInt(10+route.mins)/10n;
+}
+function seatPos(letter,letters){
+  if(letter==="A"||letter===letters[letters.length-1]) return "Window 🪟";
+  if(letter==="C"||letter==="D") return "Aisle 🚶";
+  return "Middle 💺";
+}
+function seededRand(seed){
+  var s=seed%2147483647; if(s<=0) s+=2147483646;
+  return function(){ s=s*16807%2147483647; return (s-1)/2147483646; };
+}
+function renderPassenger(){
+  if(player.paxFlight){ renderPaxFlight(); return; }
+  if(pax.landedInfo){
+    var li=pax.landedInfo;
+    $("sceneBody").innerHTML="<div class='pax-scene'><div class='pax-locked'>"+
+     "<div class='lockbig'>🛬🎉</div>"+
+     "<h3 style='font-size:23px;margin:8px 0'>You landed in "+escapeHtml(li.to)+"!</h3>"+
+     "<p style='font-weight:700;line-height:1.55'>Flight time was <b>"+li.mins+" minutes</b> on "+
+     escapeHtml(li.airline)+", seat "+li.seat+". Ticket cost <b>"+fmt(BigInt(li.price))+"</b>.</p>"+
+     "<button type='button' id='flyTicketBtn' data-act='pax-again'>✈️ CHOOSE ANOTHER FLIGHT</button>"+
+     "</div></div>";
+    return;
+  }
+  /* AUTO AIRLINE: the pressed airline at the TOP is the flight airline.
+     No airline picker underneath — press another airline card to change.
+     But a passenger must OWN that airline first to fly on it. */
+  pax.airline=selectedAirline();
+  var sel=pax.airline;
+  if(sel>=player.airlines){
+    var buyLine = sel===player.airlines
+      ? "Buy it in the Airlines list below for <b>"+fmt(AIRLINE_COST[sel])+"</b>"+
+        (player.money>=AIRLINE_COST[sel]?" — you can buy it now! 🎉":" — earn money in Security Mode first! 🛡️")
+      : "Airlines are bought in order: buy <b>#"+(player.airlines+1)+" "+
+        escapeHtml(AIRLINES[player.airlines][0])+"</b> first, then keep going up to #"+(sel+1)+".";
+    $("sceneBody").innerHTML="<div class='pax-scene'><div class='pax-locked'>"+
+     "<div class='lockbig'>🔒✈️</div>"+
+     "<h3 style='font-size:23px;margin:8px 0'>⭐ Top flights: "+escapeHtml(AIRLINES[sel][0])+"</h3>"+
+     (isDefunct(sel)?"<p class='defunct'>"+defunctLabel(sel)+" — but in this game you can still buy it and fly it!</p>":"")+
+     "<p style='font-weight:700;line-height:1.55;margin:6px auto;max-width:480px'>You must <b>OWN this airline first</b> "+
+     "before you can fly on it as a passenger and choose your seat. It costs <b>"+fmt(AIRLINE_COST[sel])+"</b>.</p>"+
+     "<p style='font-weight:700;line-height:1.55'>"+buyLine+"</p>"+
+     (player.airlines>0?"<p style='font-weight:700;line-height:1.55'>Or press an airline you already own (✓ YOURS) below and your top flights switch to it straight away.</p>":"")+
+     "</div></div>";
+    return;
+  }
+  var routeOpts=ROUTES.map(function(r,i){
+    return "<option value='"+i+"'"+(i===pax.route?" selected":"")+">✈️ "+escapeHtml(AIRLINES[sel][0])+" · "+r.from+" → "+r.to+
+      " · flight time "+r.mins+" minutes ("+fmtClock(r.mins*60000)+")</option>";
+  }).join("");
+  $("sceneBody").innerHTML="<div class='pax-scene'>"+
+   "<div class='pax-label'>1️⃣ Your airline — AUTO ⭐</div>"+
+   "<div class='auto-airline'>✈️ #"+(sel+1)+" "+escapeHtml(AIRLINES[sel][0])+" ("+escapeHtml(AIRLINES[sel][1])+") ✓ YOURS"+
+   (isDefunct(sel)?"<small>"+defunctLabel(sel)+" — in this game you can still fly it!</small>":"")+
+   "<small>No need to choose underneath — press another airline card below and your top flights change automatically.</small></div>"+
+   "<label class='pax-label' for='paxRoute' style='margin-top:14px'>2️⃣ Choose your route — flight times are 5 minutes to 1 hour, for real ⏱️</label>"+
+   "<select id='paxRoute'>"+routeOpts+"</select>"+
+   "<div class='pax-label' style='margin-top:15px'>3️⃣ Choose your seat inside the "+escapeHtml(AIRLINES[sel][0])+" plane 👇</div>"+
+   seatMapHTML()+
+   "<div class='legend'><span>👑 First</span><span>💼 Business</span><span>💺 Economy</span>"+
+   "<span>👤 Another passenger</span><span>🟧 Your seat</span></div>"+
+   "<div class='ticket' id='ticketBox'></div>"+
+   "<p class='scene-hint'>Passengers pay for their tickets — flying makes your money go DOWN! 🎟️ "+
+   "Your flight really takes the flight time shown. You can leave and come back — everything is saved.</p></div>";
+  drawTicket();
+}
+function seatMapHTML(){
+  var rand=seededRand((pax.airline+1)*7919+pax.flights*104729+13);
+  var route=ROUTES[pax.route];
+  var html="<div class='seatmap'><div class='nose-label'>✈️ FRONT OF PLANE · COCKPIT 👨‍✈️</div>";
+  SEAT_CLASSES.forEach(function(cls){
+    html+="<div class='class-label'><span>"+cls.label+"</span><span>"+
+      fmt(ticketPrice(pax.airline,cls,route))+"</span></div>";
+    cls.rows.forEach(function(row){
+      html+="<div class='seat-row "+(cls.letters.length===4?"r22":"r33")+"'>";
+      cls.letters.forEach(function(letter,li){
+        if(li===cls.letters.length/2) html+="<div class='rownum'>"+row+"</div>";
+        var seatId=row+letter, taken=rand()<0.35;
+        var sel=pax.seat&&pax.seat.id===seatId;
+        html+="<button type='button' class='seat "+cls.id+(taken?" taken":"")+(sel?" sel":"")+
+         "' data-act='seat' data-seat='"+seatId+"' data-cls='"+cls.id+"' data-taken='"+(taken?1:0)+
+         "' aria-label='Seat "+seatId+", "+cls.id+(taken?", taken by another passenger":"")+"'>"+
+         (taken?"👤":sel?"✓ "+letter:letter)+"</button>";
+      });
+      html+="</div>";
+    });
+  });
+  return html+"</div>";
+}
+function drawTicket(){
+  var box=$("ticketBox"); if(!box) return;
+  var a=pax.airline, route=ROUTES[pax.route];
+  var head="<h3>🎟️ Your ticket</h3><div class='tline'>Airline: <b>#"+(a+1)+" "+
+    escapeHtml(AIRLINES[a][0])+"</b> ("+escapeHtml(AIRLINES[a][1])+")"+
+    (isDefunct(a)?" · "+defunctLabel(a):"")+"</div>"+
+    "<div class='tline'>Route: <b>"+route.from+" → "+route.to+"</b> · ⏱️ flight time <b>"+
+    route.mins+" minutes</b> ("+fmtClock(route.mins*60000)+")</div>";
+  if(!pax.seat){
+    box.innerHTML=head+"<div class='tline'>Tap a seat on the map to choose where you sit 👆</div>"+
+     "<button type='button' id='flyTicketBtn' data-act='fly-ticket' disabled>Choose a seat first</button>";
+    return;
+  }
+  var cls=SEAT_CLASSES.filter(function(c){return c.id===pax.seat.cls;})[0];
+  var price=ticketPrice(a,cls,route), afford=player.money>=price;
+  box.innerHTML=head+
+   "<div class='tline'>Seat: <b>"+pax.seat.id+"</b> · "+cls.label+" · "+
+   seatPos(pax.seat.id.slice(-1),cls.letters)+"</div>"+
+   "<div class='tline'>Ticket price: <span class='tprice'>"+fmt(price)+"</span></div>"+
+   (afford
+     ? "<div class='tline'>Your money will go DOWN by "+fmt(price)+" when you fly.</div>"
+     : "<div class='tline' style='color:#c0392b;font-weight:900'>You need "+fmt(price-player.money)+
+       " more — no money taken. Earn more first!</div>")+
+   "<button type='button' id='flyTicketBtn' data-act='fly-ticket'"+(afford?"":" disabled")+">"+
+   (afford?"✈️ FLY NOW — PAY "+fmt(price)+" · "+route.mins+" MIN FLIGHT"
+          :"Need "+fmt(price-player.money)+" more")+"</button>";
+}
+function pickSeat(btn){
+  if(player.paxFlight) return;
+  if(btn.getAttribute("data-taken")==="1"){
+    toast("👤 That seat is taken by another passenger! Choose a free seat.");
+    return;
+  }
+  pax.seat={id:btn.getAttribute("data-seat"),cls:btn.getAttribute("data-cls")};
+  document.querySelectorAll(".seat.sel").forEach(function(s){
+    s.classList.remove("sel");
+    s.textContent=s.getAttribute("data-seat").slice(-1);
+  });
+  btn.classList.add("sel");
+  btn.textContent="✓ "+pax.seat.id.slice(-1);
+  save(); drawTicket();
+}
+function flyTicket(){
+  if(player.paxFlight||!pax.seat) return;
+  var a=pax.airline, route=ROUTES[pax.route];
+  if(a>=player.airlines){ toast("🔒 Own this airline first!"); return; }
+  var cls=SEAT_CLASSES.filter(function(c){return c.id===pax.seat.cls;})[0];
+  var price=ticketPrice(a,cls,route);
+  if(player.money<price){
+    toast("🎟️ Ticket is "+fmt(price)+" — you need "+fmt(price-player.money)+" more. No money taken!");
+    drawTicket();
+    return;
+  }
+  player.money-=price;
+  player.paxFlight={airline:a,seat:pax.seat.id,cls:pax.seat.cls,route:pax.route,
+    startedAt:Date.now(),durationMs:route.mins*60000,price:price.toString()};
+  save(); renderHeader(); renderModes(); renderList();
+  toast("🎟️ Ticket paid −"+fmt(price)+" · "+route.mins+" minute flight to "+route.to+"!");
+  renderPassenger();
+}
+function renderPaxFlight(){
+  var f=player.paxFlight, route=ROUTES[f.route];
+  var elapsed=Date.now()-f.startedAt;
+  if(elapsed>=f.durationMs){ paxLanded(); return; }
+  $("sceneBody").innerHTML="<div class='pax-scene'>"+
+   "<div class='window-frame'><div class='sun'></div>"+
+   "<div class='fv-ground' id='fvGround' data-off='0' style='transform:translateY(58%)'></div>"+
+   "<div class='fv-clouds' id='fvClouds' style='opacity:1'>"+cloudHTML(7)+"</div>"+
+   "<div class='fv-wing'></div><div class='fv-engine'></div><div class='fv-winglet'></div></div>"+
+   "<div style='text-align:center;font-weight:900;margin-top:8px'>🪟 Look out of your window: "+
+   "the sky, clouds rushing past, the plane's wing, and the ground far below! ✈️</div>"+
+   "<div class='fv-caption'>☁️ Flying on "+escapeHtml(AIRLINES[f.airline][0])+" · seat "+f.seat+
+   "<br>"+route.from+" → "+route.to+"</div>"+
+   "<div class='pax-timer' id='paxTimer'></div>"+
+   "<div class='fv-paid'>Ticket paid: −"+fmt(BigInt(f.price))+"</div>"+
+   "<p class='scene-hint'>⏱️ Flight time is "+route.mins+" minutes for real. You can switch mode or "+
+   "close the game — your flight is saved and keeps going. Come back to land! 🛬</p></div>";
+  paxTimerTick();
+  startSkyLoop();
+  addSceneTimer(setInterval(paxTimerTick,500));
+}
+function paxTimerTick(){
+  if(!player||!player.paxFlight) return;
+  var f=player.paxFlight, route=ROUTES[f.route];
+  var elapsed=Date.now()-f.startedAt, left=f.durationMs-elapsed;
+  if(left<=0){
+    if(player.mode==="passenger") paxLanded();
+    return;
+  }
+  var el=$("paxTimer");
+  if(el) el.innerHTML="⏱️ Flight time "+fmtClock(f.durationMs)+
+    "<br><span class='big'>Left "+fmtClock(left)+"</span> · flown "+fmtClock(elapsed)+
+    "<div class='timer-bar' style='background:#e8dcc4'><i style='width:"+
+    Math.min(100,elapsed/f.durationMs*100)+"%'></i></div>";
+}
+function paxLanded(){
+  var f=player.paxFlight, route=ROUTES[f.route];
+  pax.landedInfo={to:route.to,mins:route.mins,airline:AIRLINES[f.airline][0],
+                  seat:f.seat,price:f.price};
+  player.paxFlight=null;
+  pax.flights++; pax.seat=null;
+  save();
+  toast("🎉 Landed in "+route.to+" after "+route.mins+" minutes!");
+  if(player.mode==="passenger") renderPassenger();
+}
+
+/* scene taps */
+$("sceneBody").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]"); if(!b||!player) return;
+  var act=b.getAttribute("data-act");
+  if(act==="scan-person") scanPerson(b);
+  else if(act==="scan-bag") scanBag(b);
+  else if(act==="sec-decide") secDecide(b.getAttribute("data-kind"),b.getAttribute("data-decision"),b);
+  else if(act==="serve") selectPassenger(b);
+  else if(act==="food") chooseFood(b.getAttribute("data-food"));
+  else if(act==="pilot-route") pilotChooseRoute(+b.getAttribute("data-i"));
+  else if(act==="pilot-btn") pilotButton(b.getAttribute("data-btn"));
+  else if(act==="pilot-new"){ pilot=defaultPilot(); save(); renderPilot(); }
+  else if(act==="pilot-retry"){ pilotChooseRoute(pilot.route==null?0:pilot.route); }
+  else if(act==="pilot-answer") answerPilotQuestion(+b.getAttribute("data-i"));
+  else if(act==="seat") pickSeat(b);
+  else if(act==="fly-ticket") flyTicket();
+  else if(act==="pax-again"){ pax.landedInfo=null; save(); renderPassenger(); }
+});
+$("sceneBody").addEventListener("change",function(e){
+  if(e.target.id==="paxRoute"&&player){
+    pax.route=+e.target.value; save();
+    renderPassenger();
+    toast("⏱️ "+ROUTES[pax.route].from+" → "+ROUTES[pax.route].to+" · flight time "+
+          ROUTES[pax.route].mins+" minutes");
+  }
+});
+
+$("modeGrid").addEventListener("click", function(e){
+  var b=e.target.closest("[data-mode]"); if(!b||!player) return;
+  var m=modeById(b.getAttribute("data-mode"));
+  if(player.mode===m.id){ toast("You are already in "+m.name+" "+m.icon); return; }
+  if(player.unlocked.indexOf(m.id)>=0){
+    player.mode=m.id; save(); render(); renderScene();
+    toast(m.icon+" Switched to "+m.name+" — free, you already paid!");
+    return;
+  }
+  if(player.money<m.price){
+    toast("🔒 "+m.name+" costs "+fmt(m.price)+" — you need "+fmt(m.price-player.money)+" more. Keep earning!");
+    return;
+  }
+  player.money-=m.price;
+  player.unlocked.push(m.id);
+  player.mode=m.id; save(); render(); renderScene();
+  toast("🎉 You paid "+fmt(m.price)+"! Now you are in "+m.name+" "+m.icon);
+});
+
+$("list").addEventListener("click", function(e){
+  var bf=e.target.closest("[data-fleet]");
+  if(bf){
+    var fi=+bf.getAttribute("data-fleet"), box=$("fleet-"+fi);
+    if(box.classList.contains("open")){
+      box.classList.remove("open"); bf.textContent="See all 50 models 👇"; return;
+    }
+    var ownedFleet=fi<player.airlines;
+    box.innerHTML="<div style='font-weight:900;margin-bottom:8px'>"+escapeHtml(AIRLINES[fi][0])+
+      " fleet — 50 models"+(ownedFleet?" (all yours ✓)":"")+"</div>"+
+      PLANES.map(function(m,mi){
+        return "<span class='model"+(ownedFleet?" have":"")+"'>"+(mi+1)+". "+
+          escapeHtml(AIRLINES[fi][0])+" "+escapeHtml(m)+(ownedFleet?" ✓":"")+"</span>";
+      }).join("");
+    box.classList.add("open"); bf.textContent="Hide the 50 models 👆";
+    return;
+  }
+  var ba=e.target.closest("[data-buy-airline]");
+  if(ba){
+    var i=+ba.getAttribute("data-buy-airline");
+    if(i!==player.airlines||player.money<AIRLINE_COST[i]) return;
+    player.money-=AIRLINE_COST[i]; player.airlines++;
+    player.selectedAirline=i; pax.airline=i; pax.seat=null;
+    save(); render(); renderScene();
+    toast("🎉 You bought #"+(i+1)+" "+AIRLINES[i][0]+" ("+AIRLINES[i][1]+") with its 50 plane models! "+
+      "It is now your TOP airline — all flights use it. Now "+
+      player.airlines+"/350 airlines · "+planeCount().toLocaleString("en-US")+"/17,500 planes");
+    return;
+  }
+  var bs=e.target.closest("[data-select-btn]")||e.target.closest("[data-select-airline]");
+  if(bs) pressAirline(+bs.getAttribute(bs.hasAttribute("data-select-btn")?"data-select-btn":"data-select-airline"));
+});
+/* AUTO AIRLINE: press one airline and it goes to the TOP — every flight
+   (security, passenger, attendant, pilot) uses it automatically.
+   No need to choose the airline again underneath. */
+function pressAirline(i){
+  if(!player||i<0||i>=AIRLINES.length) return;
+  var changed=selectedAirline()!==i;
+  player.selectedAirline=i;
+  pax.airline=i;
+  if(changed) pax.seat=null;
+  save(); render(); renderScene();
+  var owned=i<player.airlines;
+  toast(owned
+    ? "⭐ Top flights: "+AIRLINES[i][0]+"! All your flights now use this airline automatically ✈️"
+    : "⭐ Top flights: "+AIRLINES[i][0]+" ("+fmt(AIRLINE_COST[i])+") — 🔒 own it first to fly on it as a passenger. Buy in order: #"+(player.airlines+1)+" is next.");
+  var box=$("sceneBox");
+  if(box) box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("tabAirlines").addEventListener("click",function(){setTab("airlines");});
+$("tabPlanes").addEventListener("click",function(){setTab("planes");});
+function setTab(t){
+  tab=t;
+  $("tabAirlines").classList.toggle("on",t==="airlines");
+  $("tabPlanes").classList.toggle("on",t==="planes");
+  renderList();
+}
+document.querySelectorAll(".chip").forEach(function(ch){
+  ch.addEventListener("click",function(){
+    filter=ch.getAttribute("data-filter");
+    document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",c===ch);});
+    renderList();
+  });
+});
+$("search").addEventListener("input",function(){ query=this.value.trim().toLowerCase(); renderList(); });
+</script>
+</body>
+</html>
