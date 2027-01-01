@@ -175,7 +175,7 @@
 </div>
 
 <div class="hud" id="lineStripWrap">
-  <div class="plate" id="lineStripLabel">20 LINES →<span>ONLY LINE 1 STRAIGHT · LRT 3,000 KM · 10 MIN REAL TIME<span class="stripLong"><br>OTHERS CURVY 10,000–15,000 KM · 20 MIN–1 HOUR REAL TIME · 3–10 STOPS</span></span></div>
+  <div class="plate" id="lineStripLabel">20 LINES →<span>ONLY LINE 1 STRAIGHT · LRT 3,000 KM · 10 MIN REAL TIME<span class="stripLong"><br>OTHERS BIG BENDS 10,000–15,000 KM · 20 MIN–1 HOUR REAL TIME · 3–10 STOPS</span></span></div>
   <div id="lineStrip" aria-label="All 20 train lines, left to right"></div>
 </div>
 
@@ -197,7 +197,7 @@
 
 <div class="hud plate" id="startCard">
   <h1>20 Lines <span>Railway</span></h1>
-  <p><b>Only Line 1 is straight</b> — it is the <b>LRT</b>, only <b>3,000 kilometers</b> long. It cannot always be straight, because then there would be no crashing: the other <b>19 lines curve and bend</b>, very far apart, <b>not in a circle</b>, each <b>10,000 to 15,000 kilometers</b> long. Line 1 takes <b>10 minutes real time</b> to play, and playing a long line takes <b>20 minutes to 1 hour real time</b> — actual clock time, not sped up — even though it looks <b>very fast</b>. Every line has <b>3 to 10 stops</b>, each stop <b>the same size as your 5-car train</b> (cars cannot be changed). Stop at the platform, then press <b>OPEN DOOR</b> yourself — doors <b>never open automatically</b>, only the <b>platform side</b> has doors (the other side has no doors), and the passengers <b>wait on the platform and do not go until the doors are open</b>. Press the <b>camera button</b> (OVERVIEW, CHASE, CAB…) until it says <b>PASSENGER</b> to sit with the passengers. Speed rises <b>slowly</b> to <b>300 km/h</b>, with room to reach it between stops; only <b>25% of lines</b> have a sharp curve — slow below <b>200 km/h</b> there, or you crash and must press <b>Resume</b>! At the finish, press <b>CONTINUE</b> to start again. <span id="startLine">You're on Line 1 · LRT.</span></p>
+  <p><b>Only Line 1 is straight</b> — it is the <b>LRT</b>, only <b>3,000 kilometers</b> long. It cannot always be straight, because then there would be no crashing: the other <b>19 lines bend left and right in big curves all the way</b>, very far apart, <b>not in a circle</b>, each <b>10,000 to 15,000 kilometers</b> long. Line 1 takes <b>10 minutes real time</b> to play, and playing a long line takes <b>20 minutes to 1 hour real time</b> — actual clock time, not sped up — even though it looks <b>very fast</b>. Every line has <b>3 to 10 stops</b>, each stop <b>the same size as your 5-car train</b> (cars cannot be changed). Stop at the platform, then press <b>OPEN DOOR</b> yourself — doors <b>never open automatically</b>, only the <b>platform side</b> has doors (the other side has no doors), and the passengers <b>wait on the platform and do not go until the doors are open</b>. Press the <b>camera button</b> (OVERVIEW, CHASE, CAB…) until it says <b>PASSENGER</b> to sit with the passengers. The train starts <b>slow</b> and speed rises <b>very slowly</b> — only a few km/h each second — gradually up to <b>300 km/h</b>, with room to reach it between stops; only <b>25% of lines</b> have a sharp curve — slow below <b>200 km/h</b> there, or you crash and must press <b>Resume</b>! At the finish, press <b>CONTINUE</b> to start again. <span id="startLine">You're on Line 1 · LRT.</span></p>
   <button id="driveBtn">START DRIVING</button>
   <div class="keys"><kbd>←</kbd><kbd>→</kbd> change line · <kbd>W</kbd>/<kbd>S</kbd> throttle &amp; brake · <kbd>H</kbd> horn · <kbd>B</kbd> bell · <kbd>C</kbd> camera · <kbd>R</kbd> reverse · <kbd>P</kbd> pause</div>
 </div>
@@ -431,17 +431,18 @@ var FIXED_CARS=5,FIXED_COACHES=3;
    long (190 model units of track, centred on the board, so it is
    clearly much shorter than the rest). It cannot always be
    straight, because then there would be no crashing: the other
-   19 lines are NOT straight — each one curves and bends in its
-   own way (a big arc, an S-curve or a wavy line), running left to
-   right overall, VERY FAR APART, not in a circle, so the crashing
+   19 lines are NOT straight — each one bends LEFT and RIGHT in
+   BIG curves all the way along (four full waves, heading swinging
+   about 33 degrees each way, visible right from the start), running
+   left to right overall, VERY FAR APART, not in a circle, so the crashing
    things can still happen (sharp-curve fall + Resume, and the
    bang / fire / keep-clear crash). Each long line is 10,000 to
    15,000 KILOMETERS long, and playing one takes 20 minutes to
    1 hour of REAL TIME — actual clock time, not sped up (see
    playMinutes below); the short Line 1 takes 10 minutes real
-   time. The model train moves slowly
-   along the very long track even though the speedometer climbs
-   slowly to 300 km/h and the wind streaks make it look very fast.
+   time. The train starts slow and the speed rises VERY slowly —
+   only about 3.5 km/h each second at full throttle — gradually
+   building up to 300 km/h, and the wind streaks make it look very fast.
    There is plenty of room between stops to reach 300 km/h before
    slowing down again. Every line has 3 to 10 stops. Only 25% of
    the lines (5 of the 20: Lines 5, 9, 13, 17 and 20) have a SHARP
@@ -455,35 +456,32 @@ var EXTRA_STOP_NAMES=['Northgate','Southgate','Eastfield','Westbrook','Highbridg
   'Elm Park','Ash Grove','Birchwood','Cedar Point','Harbourview','Market Square',
   'Old Town','New Town','University','Stadium','Airport Road','Botanic Gardens',
   'Castle Hill'];
-function curveCoeffs(idx){
-  /* harmonic curve: dominant 1 = big arc, 2 = S-curve, 3 = wavy */
-  var dom=1+(idx%3),coeffs=[0,0,0,0];
-  for(var k=1;k<=3;k++){
-    var sign=Math.sin(idx*2.7+k*1.9)>=0?1:-1;
-    var base=k===dom?1:(k===dom%3+1?0.38:0.18);
-    coeffs[k]=sign*base;
-  }
-  return coeffs;
-}
+/* BIG bends: every long line waves left-right four full times along
+   its length with an amplitude of about 11-12 model units (over a
+   third of the 30-unit gap between lines), so the heading swings
+   about 33 degrees each way and the train visibly turns left, then
+   right, then left again — right from the start and all along.
+   Neighbouring lines use nearby phases, so the wavy lines stay
+   about 22+ units apart and never cross or hit each other's
+   stations. Normal bend radius stays above ~29 units, well clear
+   of the sharp-curve radius, so only the 25% sharp lines derail. */
+var CURVE_CYCLES=4;
 function bendZ(line,s){
   if(line.isLRT)return 0; /* the LRT is straight */
-  var u=s/line.len,z=0;
-  for(var k=1;k<=3;k++)z+=line.coeffs[k]*Math.sin(k*Math.PI*u);
-  z=z/line.coeffNorm*line.curveAmp;
+  var z=line.curveAmp*Math.sin(2*Math.PI*CURVE_CYCLES*s/line.len+line.curvePhase);
   if(line.sharp){
-    var d=(s-line.bendS)/12;
-    z+=line.sharpSide*6.5*Math.exp(-d*d); /* the one sharp curve */
+    var d=(s-line.bendS)/11;
+    z+=line.sharpSide*7*Math.exp(-d*d); /* the one sharp curve */
   }
   return z;
 }
 function bendSlope(line,s){
   if(line.isLRT)return 0;
-  var u=s/line.len,dz=0;
-  for(var k=1;k<=3;k++)dz+=line.coeffs[k]*k*Math.PI/line.len*Math.cos(k*Math.PI*u);
-  dz=dz/line.coeffNorm*line.curveAmp;
+  var dz=line.curveAmp*2*Math.PI*CURVE_CYCLES/line.len*
+    Math.cos(2*Math.PI*CURVE_CYCLES*s/line.len+line.curvePhase);
   if(line.sharp){
-    var d=(s-line.bendS)/12;
-    dz+=line.sharpSide*6.5*Math.exp(-d*d)*(-2*d/12);
+    var d=(s-line.bendS)/11;
+    dz+=line.sharpSide*7*Math.exp(-d*d)*(-2*d/11);
   }
   return dz;
 }
@@ -506,12 +504,6 @@ var LINES=LINE_DEFS.map(function(def,idx){
     var stS=isLRT?[64,117,170][k]:64+k*(376/(stopCount-1));
     stations.push({name:stName,s:stS});
   }
-  var coeffs=curveCoeffs(idx),coeffNorm=0.001;
-  for(var ui=0;ui<=200;ui++){
-    var shape=0;
-    for(var kk=1;kk<=3;kk++)shape+=coeffs[kk]*Math.sin(kk*Math.PI*ui/200);
-    coeffNorm=Math.max(coeffNorm,Math.abs(shape));
-  }
   var kilometers=isLRT?3000:10000+((idx*7)%11)*500; /* LRT 3,000 km; others 10,000–15,000 km */
   /* REAL playing time, actual clock minutes — never sped up or
      compressed: the short Line 1 (LRT, 3,000 km) takes 10 minutes
@@ -525,8 +517,9 @@ var LINES=LINE_DEFS.map(function(def,idx){
      8 units before the end of the track, so calibrate on that
      actual start-to-finish travel distance (not the whole track
      length): at a steady 300 km/h on the speedometer the run
-     really lasts playMinutes of clock time. pace keeps the
-     speedometer climbing slowly (about 10 km/h each second). */
+     really lasts playMinutes of clock time. The speedometer
+     climbs very slowly (about 3.5 km/h each second at full
+     throttle), so a real run takes a little longer than that. */
   var travelDist=(modelLen-8)-(stations[0].s-24);
   var kmhPerUnit=18000*playMinutes/travelDist;
   var line={
@@ -535,7 +528,7 @@ var LINES=LINE_DEFS.map(function(def,idx){
     len:isLRT?LRT_LEN:TRACK_LEN,z:(9.5-idx)*LINE_SPACING,y:0,stations:stations,
     sharp:sharp,sharpSide:sharp?SHARP_LINES[idx]:0,
     bendS:sharp?(stations[1].s+stations[2].s)/2:0,
-    coeffs:coeffs,coeffNorm:coeffNorm,curveAmp:sharp?3.0:7.5,
+    curveAmp:11+((idx*37)%5)*0.35,curvePhase:(idx-1)*0.65,
     kilometers:kilometers,kmPerModelUnit:kilometers/modelLen,
     playMinutes:playMinutes,
     pace:BASE_KMH/kmhPerUnit,
@@ -552,8 +545,9 @@ var LINES=LINE_DEFS.map(function(def,idx){
 var activeLine=LINES[0];
 var trackLen=activeLine.len;
 function frameAt(s){return lineFrameAt(activeLine,s);}
-/* platforms are on the near (+z) side of every track */
-function outwardNormal(line,fr){return {x:0,z:1};}
+/* platforms are on the near side of every track: the true outward
+   normal of the (bending) track, pointing toward the viewer */
+function outwardNormal(line,fr){return {x:-fr.tan.z,z:fr.tan.x};}
 function circDistLen(a,b,len){return a-b;} /* left-to-right track: plain distance */
 /* curve radius along each line — small only at the sharp curves (25%) */
 LINES.forEach(function(line){
@@ -623,8 +617,8 @@ function clearOfPlatforms(x,z){
     var line=LINES[i];
     for(var k=0;k<line.stations.length;k++){
       var fr=lineFrameAt(line,line.stations[k].s+trainCenterOff());
-      if(z<fr.pos.z-2||z>fr.pos.z+11)continue;
-      if(Math.abs(x-fr.pos.x)<24)return false;
+      if(z<fr.pos.z-10||z>fr.pos.z+14)continue;
+      if(Math.abs(x-fr.pos.x)<26)return false;
     }
   }
   return true;
@@ -650,7 +644,7 @@ var board=box(546,3,646,0x4e7d3a,1);board.position.y=-1.5;scene.add(board);
   x.font='800 52px "Avenir Next",sans-serif';
   x.fillText('20 LINES RAILWAY',512,60);
   x.font='700 24px "Avenir Next",sans-serif';x.fillStyle='#cdbb8d';
-  x.fillText('ONLY LINE 1 STRAIGHT · LRT 3,000 KM · OTHERS CURVY 10,000-15,000 KM',512,102);
+  x.fillText('ONLY LINE 1 STRAIGHT · LRT 3,000 KM · OTHERS BIG BENDS 10,000-15,000 KM',512,102);
   var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   var side=mat(0x3d2a18,0.8);
   var plaque=new THREE.Mesh(new THREE.BoxGeometry(150,7.5,1.4),
@@ -785,7 +779,9 @@ LINES.forEach(function(line){
         var post=cyl(0.09,0.09,2.4,0x2c3438,0.6,0.5,8);
         post.position.set(px,1.2,0);g.add(post);
       });
-      g.position.set(fr.pos.x,0,fr.pos.z+5.6);
+      var sn=outwardNormal(line,fr);
+      g.position.set(fr.pos.x+sn.x*5.6,0,fr.pos.z+sn.z*5.6);
+      g.rotation.y=Math.atan2(-fr.tan.z,fr.tan.x);
       scene.add(g);
     });
   });
@@ -803,7 +799,10 @@ function setHighlight(line){
 }
 /* Every stop on every line — 3 to 10 stops per line — has a
    platform the SAME SIZE (same length) as the fixed 5-car train,
-   plus a coloured stop marker. */
+   plus a coloured stop marker. The platform is built from short
+   segments that FOLLOW THE BIG BEND of the track, so the curved
+   train sits alongside it for its whole length. */
+var PLAT_SEGS=9;
 var markerData=[];
 var markerDiscs,markerPosts,markerSigns,markerPlats,markerEdges;
 (function(){
@@ -816,12 +815,9 @@ var markerDiscs,markerPosts,markerSigns,markerPlats,markerEdges;
       /* local +X of the platform, pointing outward from the track */
       var ox=Math.cos(platYaw),oz=-Math.sin(platYaw);
       markerData.push({
-        line:line.idx,
+        line:line.idx,centerS:st.s+trainCenterOff(),
         x:fr.pos.x+n.x*3.7,z:fr.pos.z+n.z*3.7,y:line.y,
-        yaw:Math.atan2(fr.tan.x,fr.tan.z),color:line.color,
-        platYaw:platYaw,
-        px:fr.pos.x+ox*4.4,pz:fr.pos.z+oz*4.4,
-        ex:fr.pos.x+ox*2.35,ez:fr.pos.z+oz*2.35
+        yaw:Math.atan2(fr.tan.x,fr.tan.z),color:line.color
       });
     });
   });
@@ -832,11 +828,13 @@ var markerDiscs,markerPosts,markerSigns,markerPlats,markerEdges;
     new THREE.CylinderGeometry(0.07,0.07,2.3,8),dark,markerData.length);
   markerSigns=new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.14,0.75,2.3),mat(0xffffff,0.65),markerData.length);
-  /* platform + edge, exactly as long as the 5-car train */
+  /* curved platform + edge, in segments along the bend, together
+     exactly as long as the 5-car train */
+  var segLen=trainLength()/PLAT_SEGS+0.2;
   markerPlats=new THREE.InstancedMesh(
-    new THREE.BoxGeometry(4.6,0.9,trainLength()),mat(0xb9b2a4,0.95),markerData.length);
+    new THREE.BoxGeometry(4.6,0.9,segLen),mat(0xb9b2a4,0.95),markerData.length*PLAT_SEGS);
   markerEdges=new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.5,0.94,trainLength()),mat(0xf2e9d2,0.95),markerData.length);
+    new THREE.BoxGeometry(0.5,0.94,segLen),mat(0xf2e9d2,0.95),markerData.length*PLAT_SEGS);
   markerPlats.receiveShadow=true;markerEdges.receiveShadow=true;
   markerPlats.frustumCulled=false;markerEdges.frustumCulled=false;
   markerData.forEach(function(m,i){
@@ -850,6 +848,7 @@ var markerDiscs,markerPosts,markerSigns,markerPlats,markerEdges;
 })();
 function updateStopMarkers(){
   var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+  var platLen=trainLength();
   markerData.forEach(function(m,i){
     var sc=m.line===activeLine.idx?0.001:1; /* active line gets full stations instead */
     e.set(0,m.yaw,0);q.setFromEuler(e);
@@ -859,11 +858,20 @@ function updateStopMarkers(){
     markerPosts.setMatrixAt(i,m4);
     m4.compose(new THREE.Vector3(m.x,2.45+m.y,m.z),q,new THREE.Vector3(sc,sc,sc));
     markerSigns.setMatrixAt(i,m4);
-    e.set(0,m.platYaw,0);q.setFromEuler(e);
-    m4.compose(new THREE.Vector3(m.px,0.45+m.y,m.pz),q,new THREE.Vector3(sc,sc,sc));
-    markerPlats.setMatrixAt(i,m4);
-    m4.compose(new THREE.Vector3(m.ex,0.47+m.y,m.ez),q,new THREE.Vector3(sc,sc,sc));
-    markerEdges.setMatrixAt(i,m4);
+    /* platform segments follow the bend of this line's track */
+    var line=LINES[m.line];
+    for(var j=0;j<PLAT_SEGS;j++){
+      var t=-platLen/2+(j+0.5)*platLen/PLAT_SEGS;
+      var fr=lineFrameAt(line,m.centerS+t);
+      var n=outwardNormal(line,fr);
+      e.set(0,Math.atan2(-fr.tan.x,-fr.tan.z),0);q.setFromEuler(e);
+      m4.compose(new THREE.Vector3(fr.pos.x+n.x*4.4,0.45+m.y,fr.pos.z+n.z*4.4),
+        q,new THREE.Vector3(sc,sc,sc));
+      markerPlats.setMatrixAt(i*PLAT_SEGS+j,m4);
+      m4.compose(new THREE.Vector3(fr.pos.x+n.x*2.35,0.47+m.y,fr.pos.z+n.z*2.35),
+        q,new THREE.Vector3(sc,sc,sc));
+      markerEdges.setMatrixAt(i*PLAT_SEGS+j,m4);
+    }
   });
   markerDiscs.instanceMatrix.needsUpdate=true;
   markerPosts.instanceMatrix.needsUpdate=true;
@@ -994,8 +1002,15 @@ function doorLocalZs(){
 /* built with the platform on local +X; placeStation rotates it outward */
 function makeStation(){
   var g=new THREE.Group();
-  var plat=box(4.6,0.9,30,0xb9b2a4,0.95);plat.position.set(4.4,0.45,0);g.add(plat);
-  var edge=box(0.5,0.94,30,0xf2e9d2,0.95);edge.position.set(2.35,0.47,0);g.add(edge);
+  /* platform, edge and canopy are segmented so they can follow
+     the BIG BEND of the track (positionStation bends them) */
+  var segLen=trainLength()/PLAT_SEGS+0.2;
+  var platSegs=[],edgeSegs=[],canSegs=[];
+  for(var sj=0;sj<PLAT_SEGS;sj++){
+    var pseg=box(4.6,0.9,segLen,0xb9b2a4,0.95);g.add(pseg);platSegs.push(pseg);
+    var eseg=box(0.5,0.94,segLen,0xf2e9d2,0.95);g.add(eseg);edgeSegs.push(eseg);
+    var cseg=box(2.4,0.16,segLen,0x2c5f4f,0.7,0.2);g.add(cseg);canSegs.push(cseg);
+  }
   /* red end boards at both ends of the platform: when the train
      stops at the stop, its nose and tail line up with these */
   var endBoards=[];
@@ -1008,7 +1023,6 @@ function makeStation(){
   roof.position.set(7.6,5.3,0);roof.rotation.y=Math.PI/4;roof.scale.set(0.78,1,1.85);
   roof.castShadow=true;g.add(roof);
   var swin=box(0.1,1.3,8.6,0x9fd0e8,0.2,0.3);swin.position.set(5.45,2.9,0);g.add(swin);
-  var can=box(2.4,0.16,22,0x2c5f4f,0.7,0.2);can.position.set(5.1,4.3,0);can.rotation.z=0.10;g.add(can);
   var posts=[];
   for(var pi=0;pi<5;pi++){
     var post=cyl(0.07,0.07,3.4,0x33404d,0.6,0.5,8);post.position.set(4.1,2.6,0);g.add(post);
@@ -1043,7 +1057,7 @@ function makeStation(){
   g.add(crowd);
   scene.add(g);
   return {name:'',s:0,group:g,crowd:crowd,people:people,lampHeads:lampHeads,
-          plat:plat,edge:edge,can:can,posts:posts,benches:benches,lampGroups:lampGroups,endBoards:endBoards,
+          platSegs:platSegs,edgeSegs:edgeSegs,canSegs:canSegs,posts:posts,benches:benches,lampGroups:lampGroups,endBoards:endBoards,
           signMats:[signMatA,signMatB],serviced:false,done:false,
           boarding:false,boardT:0};
 }
@@ -1053,18 +1067,12 @@ for(var sti=0;sti<10;sti++)stations.push(makeStation());
    waiting people along it, next to the coach doors */
 function layoutStation(st){
   var len=trainLength();
-  st.plat.scale.z=len/30;      /* platform length = 5-car train length */
-  st.edge.scale.z=len/30;
-  st.endBoards[0].position.z=-len/2; /* platform ends = train nose/tail */
-  st.endBoards[1].position.z=len/2;
-  st.can.scale.z=len/22;       /* canopy runs the full train length too */
-  st.posts.forEach(function(post,i){
-    post.position.z=-len/2+4+i*(len-8)/4;
-  });
-  st.benches[0].position.z=-len/4;
-  st.benches[1].position.z=len/4;
-  st.lampGroups[0].position.z=-(len/2-3);
-  st.lampGroups[1].position.z=(len/2-3);
+  /* platform/canopy segment positions along the bend, and the
+     end boards at the train's nose and tail, are set by
+     positionStation, which knows this line's curve */
+  st.postTs=st.posts.map(function(post,i){return -len/2+4+i*(len-8)/4;});
+  st.benchTs=[len/4,-len/4];
+  st.lampTs=[len/2-3,-(len/2-3)];
   var doors=doorLocalZs();
   st.people.forEach(function(person,i){
     person.targetZ=doors[i%doors.length];
@@ -1079,7 +1087,8 @@ function resetWaitingPeople(st){
   st.people.forEach(function(person){
     person.obj.visible=true;
     person.obj.scale.set(1.15,1.15,1.15);
-    person.obj.position.set(person.startX,0.9,person.startZ);
+    var sp=person.startLocal||{x:person.startX,z:person.startZ};
+    person.obj.position.set(sp.x,0.9,sp.z);
     person.obj.rotation.set(0,-Math.PI/2,0); /* facing the train */
     person.obj.userData.legL.rotation.x=0;
     person.obj.userData.legR.rotation.x=0;
@@ -1094,19 +1103,21 @@ function updateBoarding(st,dt){
   st.people.forEach(function(person,i){
     var t=(st.boardT-person.delay)/walkTime;
     var obj=person.obj;
+    var sp=person.startLocal||{x:person.startX,z:person.startZ};
+    var tp=person.targetLocal||{x:1.45,z:person.targetZ};
     if(t<0){
       obj.visible=true;
-      obj.position.set(person.startX,0.9+Math.abs(Math.sin(st.boardT*2.2+i*1.3))*0.03,person.startZ);
+      obj.position.set(sp.x,0.9+Math.abs(Math.sin(st.boardT*2.2+i*1.3))*0.03,sp.z);
       obj.rotation.set(0,-Math.PI/2,0);
       return;
     }
     if(t>=1){obj.visible=false;return;} /* boarded — inside the train */
     var e=t*t*(3-2*t); /* smoothstep */
-    var x=person.startX+(1.45-person.startX)*e;
-    var z=person.startZ+(person.targetZ-person.startZ)*e;
+    var x=sp.x+(tp.x-sp.x)*e;
+    var z=sp.z+(tp.z-sp.z)*e;
     obj.visible=true;
     obj.position.set(x,0.9+Math.abs(Math.sin(st.boardT*9+i*1.7))*0.08,z);
-    obj.rotation.set(0,Math.atan2(1.45-person.startX,person.targetZ-person.startZ),0);
+    obj.rotation.set(0,Math.atan2(tp.x-sp.x,tp.z-sp.z),0);
     var swing=Math.sin(st.boardT*10+i*1.7)*0.55;
     obj.userData.legL.rotation.x=swing;
     obj.userData.legR.rotation.x=-swing;
@@ -1114,14 +1125,58 @@ function updateBoarding(st,dt){
     obj.scale.set(sc,sc,sc);
   });
 }
+/* local coords (inside the station group) of a point that sits
+   outDist to the platform side of the track, t units forward of
+   the platform centre — this is how the platform, canopy and
+   waiting people follow the BIG BEND instead of cutting across it */
+function stationLocalPoint(line,centerS,t,outDist){
+  var frC=lineFrameAt(line,centerS);
+  var fr=lineFrameAt(line,centerS+t);
+  var n=outwardNormal(line,fr);
+  var dx=(fr.pos.x+n.x*outDist)-frC.pos.x;
+  var dz=(fr.pos.z+n.z*outDist)-frC.pos.z;
+  var outC=outwardNormal(line,frC);
+  return {
+    x:dx*outC.x+dz*outC.z,          /* local +X: outward */
+    z:-(dx*frC.tan.x+dz*frC.tan.z), /* local +Z: back along track */
+    yaw:Math.atan2(-fr.tan.x,-fr.tan.z)-(Math.atan2(frC.tan.x,frC.tan.z)+Math.PI)
+  };
+}
 function positionStation(st,line){
   /* platform centred on the train when the loco stops at the stop */
-  var fr=lineFrameAt(line,st.s+trainCenterOff());
+  var centerS=st.s+trainCenterOff();
+  var fr=lineFrameAt(line,centerS);
   var n=outwardNormal(line,fr);
   var yaw=Math.atan2(fr.tan.x,fr.tan.z);
   if(n.x*Math.cos(yaw)-n.z*Math.sin(yaw)<0)yaw+=Math.PI;
   st.group.position.set(fr.pos.x,line.y,fr.pos.z);
   st.group.rotation.y=yaw;
+  var len=trainLength();
+  function placeAlong(obj,t,outDist,y,tilt){
+    var lp=stationLocalPoint(line,centerS,t,outDist);
+    obj.position.set(lp.x,y,lp.z);
+    obj.rotation.order='YXZ';
+    obj.rotation.y=lp.yaw;
+    obj.rotation.z=tilt||0;
+  }
+  for(var j=0;j<PLAT_SEGS;j++){
+    var t=-len/2+(j+0.5)*len/PLAT_SEGS;
+    placeAlong(st.platSegs[j],t,4.4,0.45);
+    placeAlong(st.edgeSegs[j],t,2.35,0.47);
+    placeAlong(st.canSegs[j],t,5.1,4.3,0.10);
+  }
+  /* red end boards where the train's nose and tail line up */
+  placeAlong(st.endBoards[0],len/2,2.35,1.55);
+  placeAlong(st.endBoards[1],-len/2,2.35,1.55);
+  (st.postTs||[]).forEach(function(t,i){placeAlong(st.posts[i],t,4.1,2.6);});
+  (st.benchTs||[]).forEach(function(t,i){placeAlong(st.benches[i],t,5.4,1.35);});
+  (st.lampTs||[]).forEach(function(t,i){placeAlong(st.lampGroups[i],t,0,0);});
+  /* waiting people stand on the curved platform, by their doors */
+  st.people.forEach(function(person){
+    person.startLocal=stationLocalPoint(line,centerS,-person.startZ,person.startX);
+    person.targetLocal=stationLocalPoint(line,centerS,-person.targetZ,1.45);
+  });
+  resetWaitingPeople(st);
 }
 function placeStation(st,line,def){
   st.name=def.name;st.s=def.s;st.serviced=false;st.done=false;
@@ -1562,7 +1617,7 @@ var autoTrains=[];
     });
   });
 })();
-var AUTO_BRAKE=3.6,AUTO_ACCEL=1.6;
+var AUTO_BRAKE=3.6,AUTO_ACCEL=0.28; /* other trains also speed up slowly, ~3.5 km/h per second */
 function playerCenterS(){return state.s+trainCenterOff();}
 /* All the other trains go FORWARD, the same direction as your train.
    gap > 0: the other train is BEHIND you, following you.
@@ -1896,7 +1951,7 @@ var lineCardEls=[];
     btn.className='lineCard';
     btn.setAttribute('aria-label',lineLabel(line)+', '+line.stations.length+
       ' stops: '+stopsText(line)+(line.isLRT?', the only straight line, 3,000 kilometers, 10 minutes real time':
-      ', curvy, '+fmtKm(line.kilometers)+' kilometers, about '+
+      ', big bends, '+fmtKm(line.kilometers)+' kilometers, about '+
       Math.round(line.playMinutes)+' minutes real time'));
     var top=document.createElement('span');top.className='lineTop';
     var badge=document.createElement('span');badge.className='lineBadge';
@@ -1942,7 +1997,7 @@ function refreshUI(){
   $('stopsLbl').textContent=activeLine.stations.length+' stops';
   $('startLine').textContent="You're on "+lineLabel(activeLine)+(activeLine.isLRT?
     ' — the only straight line, 3,000 kilometers, 10 minutes real time, with 3 stops: '+stopsText(activeLine)+'.':
-    ' — a curvy line, '+fmtKm(activeLine.kilometers)+' kilometers long, with '+
+    ' — a line with big bends left and right, '+fmtKm(activeLine.kilometers)+' kilometers long, with '+
     activeLine.stations.length+' stops. Playing it takes about '+
     Math.round(activeLine.playMinutes)+' minutes real time. '+
     (activeLine.sharp?'This line has the sharp curve!':'No sharp curve on this line.'));
@@ -2014,7 +2069,7 @@ function selectLine(idx,silent){
   if(!silent){
     toast(activeLine.isLRT?
       'Line 1 · LRT — the only straight line, 3,000 kilometers, 10 minutes real time! 3 stops: '+stopsText(activeLine)+'.':
-      lineLabel(activeLine)+' — a curvy line, '+fmtKm(activeLine.kilometers)+
+      lineLabel(activeLine)+' — a line with big bends left and right, '+fmtKm(activeLine.kilometers)+
       ' kilometers long, very far: playing it takes about '+
       Math.round(activeLine.playMinutes)+' minutes real time. '+
       activeLine.stations.length+' stops. You have room to reach 300 km/h. '+
@@ -2724,9 +2779,12 @@ function animate(){
     }else autoBrakeTimer=0;
 
     /* Shinkansen speed: maximum 300 km/h, sharp-curve limit 200 km/h.
-       The speed goes up SLOWLY — it climbs gently toward 300 km/h
-       instead of jumping up — but the wind streaks, widening view
-       and wind sound make it look and feel very fast.
+       The train starts SLOW and the speed rises VERY slowly — only
+       about 3.5 km/h each second at full throttle, less at lower
+       throttle — gradually building up to 300 km/h over well over
+       a minute. After a few seconds it is still only doing about
+       10-20 km/h. The wind streaks, widening view and wind sound
+       make it look and feel very fast once it gets there.
        (Scale speed for the model railway.) */
     var KMH=activeLine.kmhPerUnit,MAX_V=300/KMH,pace=activeLine.pace;
     /* physics (frozen while the Resume button is showing) */
@@ -2740,7 +2798,11 @@ function animate(){
       placeTrain();
       placeAutoTrains(0);
     }
-    var power=crashState?0:state.throttle/8*4.85*pace*state.dir;
+    var thrFrac=state.throttle/8;
+    /* power grows with the square of the throttle, so low notches
+       are genuinely slow (notch 1 tops out near 30 km/h, notch 3
+       near 110 km/h) and only full throttle reaches 300 km/h */
+    var power=crashState?0:thrFrac*thrFrac*4.85*pace*state.dir;
     var drag=(0.0072/pace)*state.v*Math.abs(state.v)+0.012*state.v;
     var accel=power-drag;
     if(state.brake){
@@ -2748,11 +2810,14 @@ function animate(){
       if(Math.abs(state.v)<=brakeForce*dt&&state.throttle===0){state.v=0;accel=0;}
       else accel-=Math.sign(state.v)*brakeForce;
     }
-    /* slow climb: cap how fast the speed can go up. At full throttle
-       it rises only about 10 km/h each second, so reaching
-       300 km/h takes about half a minute of speeding up. */
+    /* very slow climb: cap how fast the speed can go up, in km/h
+       per second — about 1.1 at notch 1, 1.8 at notch 3 and only
+       3.5 km/h each second at full throttle, so after 5 seconds
+       the train is still under 20 km/h and reaching 300 km/h
+       takes well over a minute of gradually speeding up. There is
+       still room to reach 300 km/h between stops. */
     if(!crashState&&state.throttle>0&&!state.brake&&state.v*state.dir>=-0.1*pace){
-      var accelCap=(0.18+state.throttle/8*0.67)*pace;
+      var accelCap=(0.8+thrFrac*2.7)/BASE_KMH*pace;
       if(state.dir>0)accel=Math.min(accel,accelCap);
       else accel=Math.max(accel,-accelCap);
     }
@@ -2925,7 +2990,7 @@ function animate(){
       $('speedNum').textContent=kmh;
       $('speedBar').style.width=Math.min(100,kmh/300*100)+'%';
       var ss=kmh>=240?'VERY FAST!':kmh>=150?'FAST!':
-        kmh>=40?'UP SLOWLY…':'';
+        kmh>=8?'UP SLOWLY…':'';
       if(ss!==lastSpeedState){
         lastSpeedState=ss;
         $('speedState').textContent=ss;
